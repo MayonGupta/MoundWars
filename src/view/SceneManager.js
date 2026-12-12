@@ -6,6 +6,7 @@ export class SceneManager {
   constructor(container, moundMap) {
     this.map = moundMap;
     this.cameraMode = 'FPS';
+    this.highContrast = false;
     this.recoilAmount = 0;
     this.muzzleFlashTimer = 0;
 
@@ -50,28 +51,8 @@ export class SceneManager {
     const geo = new THREE.PlaneGeometry(size, size, segments, segments);
     geo.rotateX(-Math.PI / 2);
 
-    const pos = geo.attributes.position;
-    const colors = [];
-
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const y = this.map.getHeight(x, z);
-      pos.setY(i, y);
-
-      const r = Math.hypot(x, z);
-      if (r <= this.map.summitRadius) {
-        colors.push(0.42, 0.44, 0.48);
-      } else if (r < this.map.baseRadius) {
-        const slopeTint = 0.24 + (y / this.map.summitHeight) * 0.14;
-        colors.push(0.20, slopeTint + 0.18, 0.16);
-      } else {
-        colors.push(0.16, 0.27, 0.15);
-      }
-    }
-
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    geo.computeVertexNormals();
+    this.terrainGeo = geo;
+    this._paintTerrainColors(false);
 
     const mat = new THREE.MeshStandardMaterial({
       vertexColors: true,
@@ -84,19 +65,58 @@ export class SceneManager {
     this.scene.add(mesh);
   }
 
+  _paintTerrainColors(highContrast) {
+    const pos = this.terrainGeo.attributes.position;
+    const colors = [];
+
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const y = this.map.getHeight(x, z);
+      pos.setY(i, y);
+
+      const r = Math.hypot(x, z);
+      if (highContrast) {
+        if (r <= this.map.summitRadius) {
+          colors.push(0.22, 0.25, 0.32);
+        } else {
+          colors.push(0.08, 0.10, 0.15);
+        }
+      } else if (r <= this.map.summitRadius) {
+        colors.push(0.42, 0.44, 0.48);
+      } else if (r < this.map.baseRadius) {
+        const slopeTint = 0.24 + (y / this.map.summitHeight) * 0.14;
+        colors.push(0.20, slopeTint + 0.18, 0.16);
+      } else {
+        colors.push(0.16, 0.27, 0.15);
+      }
+    }
+
+    this.terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    this.terrainGeo.computeVertexNormals();
+  }
+
   _buildSpiralPaths() {
-    const pathMat = new THREE.MeshStandardMaterial({
+    this.pathMat = new THREE.MeshStandardMaterial({
       color: 0x9c8b75,
       roughness: 0.9
     });
     const nodeGeo = new THREE.CylinderGeometry(0.95, 1.05, 0.18, 12);
 
     for (const node of this.map.spiralNodes) {
-      const disc = new THREE.Mesh(nodeGeo, pathMat);
+      const disc = new THREE.Mesh(nodeGeo, this.pathMat);
       disc.position.set(node.x, node.y + 0.06, node.z);
       disc.receiveShadow = true;
       this.scene.add(disc);
     }
+  }
+
+  setHighContrast(enabled) {
+    this.highContrast = enabled;
+    this._paintTerrainColors(enabled);
+    this.pathMat.color.setHex(enabled ? 0x38bdf8 : 0x9c8b75);
+    this.scene.background.setHex(enabled ? 0x05070c : 0x1b2434);
+    this.scene.fog.color.setHex(enabled ? 0x05070c : 0x1b2434);
   }
 
   _buildSummitParapet() {
