@@ -131,6 +131,15 @@ function loop(now) {
   audio.handleEvents(audioEvents);
 
   for (const event of events) {
+    if (event.type === 'PULSE') {
+      entityRenderer.spawnShockwaveEffect(
+        event.x,
+        event.y,
+        event.z,
+        engine.player.aimDir.x,
+        engine.player.aimDir.z
+      );
+    }
     if (event.type === 'HIT') {
       hud.triggerHitmarker(event.killed);
       entityRenderer.spawnImpactSparks(event.x, event.y, event.z, event.killed);

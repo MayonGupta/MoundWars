@@ -19,6 +19,7 @@ export class EntityRenderer {
     this.projMeshes = new Map();
     this.dropMeshes = new Map();
     this.sparks = [];
+    this.shockwaves = [];
 
     this.geos = {
       head: new THREE.BoxGeometry(0.46, 0.46, 0.46),
@@ -284,6 +285,69 @@ export class EntityRenderer {
     }
   }
 
+  spawnShockwaveEffect(x, y, z, dirX = 0, dirZ = -1) {
+    const yaw = Math.atan2(dirX, dirZ);
+    const arcGeo = new THREE.RingGeometry(0.75, 1.55, 36, 1, -Math.PI / 3, (2 * Math.PI) / 3);
+    arcGeo.rotateX(-Math.PI / 2);
+    arcGeo.rotateY(yaw - Math.PI / 2);
+    const arcMat = new THREE.MeshBasicMaterial({
+      color: 0xe879f9,
+      transparent: true,
+      opacity: 0.9,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+    arcMesh.position.set(x, y + 0.35, z);
+    this.scene.add(arcMesh);
+
+    const ringGeo = new THREE.RingGeometry(0.55, 0.85, 48);
+    ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.position.set(x, y + 0.3, z);
+    this.scene.add(ringMesh);
+
+    this.shockwaves.push({
+      arcMesh,
+      arcMat,
+      ringMesh,
+      ringMat,
+      age: 0,
+      duration: 0.42
+    });
+
+    for (let i = 0; i < 24; i++) {
+      const spread = (Math.random() - 0.5) * (Math.PI * 0.66);
+      const angle = yaw + spread;
+      const speed = 18 + Math.random() * 12;
+      const sparkMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0xf0abfc : 0x38bdf8
+      });
+      const mesh = new THREE.Mesh(this.geos.spark, sparkMat);
+      mesh.position.set(
+        x + Math.sin(angle) * 0.8,
+        y + 0.7 + Math.random() * 0.5,
+        z + Math.cos(angle) * 0.8
+      );
+      this.scene.add(mesh);
+
+      this.sparks.push({
+        mesh,
+        vx: Math.sin(angle) * speed,
+        vy: -1.5 + Math.random() * 2.0,
+        vz: Math.cos(angle) * speed,
+        life: 0.38
+      });
+    }
+  }
+
   sync(engine, cameraMode, camera, dt = 0.016) {
     this.playerMarker.visible = cameraMode === 'OVERHEAD';
     this.playerMarker.position.set(engine.player.x, engine.player.y + 0.85, engine.player.z);
@@ -433,6 +497,30 @@ export class EntityRenderer {
         this.scene.remove(spark.mesh);
         spark.mesh.material.dispose();
         this.sparks.splice(i, 1);
+      }
+    }
+
+    for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+      const shockwave = this.shockwaves[i];
+      shockwave.age += dt;
+      const t = Math.min(1, shockwave.age / shockwave.duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+
+      shockwave.arcMesh.scale.setScalar(1 + ease * 15);
+      shockwave.arcMesh.position.y -= dt * 1.4;
+      shockwave.arcMat.opacity = 0.9 * (1 - t);
+
+      shockwave.ringMesh.scale.setScalar(1 + ease * 9);
+      shockwave.ringMat.opacity = 0.65 * (1 - t);
+
+      if (t >= 1) {
+        this.scene.remove(shockwave.arcMesh);
+        this.scene.remove(shockwave.ringMesh);
+        shockwave.arcMesh.geometry.dispose();
+        shockwave.arcMat.dispose();
+        shockwave.ringMesh.geometry.dispose();
+        shockwave.ringMat.dispose();
+        this.shockwaves.splice(i, 1);
       }
     }
   }
