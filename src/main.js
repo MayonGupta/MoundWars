@@ -6,7 +6,7 @@ import { HudController } from './ui/HudController.js';
 
 const engine = new GameEngine();
 const sceneManager = new SceneManager(document.getElementById('app'), engine.map);
-const entityRenderer = new EntityRenderer(sceneManager.scene, sceneManager.camera);
+const entityRenderer = new EntityRenderer(sceneManager.scene);
 const audio = new AudioManager();
 
 const uiState = { cameraMode: 'FPS' };
@@ -133,7 +133,7 @@ function loop(now) {
   for (const event of events) {
     if (event.type === 'HIT') {
       hud.triggerHitmarker(event.killed);
-      entityRenderer.spawnImpactBurst(event.x, event.y, event.z, event.killed);
+      entityRenderer.spawnImpactSparks(event.x, event.y, event.z, event.killed);
     }
     if (
       event.type === 'WAVE_BREAK' ||
@@ -145,7 +145,7 @@ function loop(now) {
     }
   }
 
-  entityRenderer.sync(engine, uiState.cameraMode, false, dt);
+  entityRenderer.sync(engine, uiState.cameraMode, sceneManager.camera, dt);
   sceneManager.render();
   hud.update(engine, uiState, dt);
 }
