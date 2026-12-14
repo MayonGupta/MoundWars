@@ -4,6 +4,7 @@ import { EntityRenderer } from './view/EntityRenderer.js';
 import { AudioManager } from './view/AudioManager.js';
 import { HudController } from './ui/HudController.js';
 import { ContextualHintSystem } from './ui/ContextualHintSystem.js';
+import { RuntimePlotter } from './ui/RuntimePlotter.js';
 import { LOCALE_THEMES } from './ui/LocaleTheme.js';
 
 const engine = new GameEngine();
@@ -21,6 +22,7 @@ const uiState = {
   contextualHint: ''
 };
 const hintSystem = new ContextualHintSystem();
+const runtimePlotter = new RuntimePlotter();
 const keys = {};
 let firing = false;
 
@@ -31,6 +33,7 @@ function restartToIntro() {
   engine.reset(true);
   engine.consumeEvents();
   hintSystem.resetRun();
+  runtimePlotter.reset();
   hud.setStartSlide(0);
 }
 // --- END AI GENERATED ---
@@ -63,6 +66,12 @@ function handleNextWave() {
   }
 }
 
+function buyUpgrade(slot) {
+  if (!engine.buyUpgrade(slot)) return false;
+  runtimePlotter.recordBeforeOrAfterPurchase(engine);
+  return true;
+}
+
 const hud = new HudController({
   onRestart: restartToIntro,
   onStartGame: () => {
@@ -83,7 +92,8 @@ const hud = new HudController({
     if (!uiState.contextualHints) uiState.contextualHint = '';
     return uiState.contextualHints;
   },
-  onBuyUpgrade: (slot) => engine.buyUpgrade(slot),
+  onBuyUpgrade: buyUpgrade,
+  onDownloadPlot: () => runtimePlotter.download(),
   onNextWave: handleNextWave,
   onToggleCamera: () => {
     sceneManager.toggleCameraMode();
@@ -133,9 +143,10 @@ window.addEventListener('keydown', (event) => {
     }
   }
   if (event.code === 'Enter' && engine.status === 'WAVE_BREAK') handleNextWave();
-  if (event.code === 'Digit1') engine.buyUpgrade(1);
-  if (event.code === 'Digit2') engine.buyUpgrade(2);
-  if (event.code === 'Digit3') engine.buyUpgrade(3);
+  if (event.code === 'Digit1') buyUpgrade(1);
+  if (event.code === 'Digit2') buyUpgrade(2);
+  if (event.code === 'Digit3') buyUpgrade(3);
+  if (event.code === 'Digit4') buyUpgrade(4);
   if (event.code === 'KeyT') downloadTelemetry();
   if (event.code === 'KeyR' && engine.status !== 'PLAYING' && engine.status !== 'TITLE') {
     restartToIntro();
@@ -211,6 +222,18 @@ function loop(now) {
   audio.handleEvents(audioEvents);
 
   for (const event of events) {
+    if (event.type === 'WAVE_START') {
+      runtimePlotter.recordWaveStart(event.wave, engine.time);
+    }
+    if (event.type === 'PULSE') {
+      runtimePlotter.recordEvent('PULSE', engine.time, engine.wave);
+    }
+    if (event.type === 'ORB_COLLECTED') {
+      runtimePlotter.recordEvent('ORB_COLLECTED', engine.time, engine.wave);
+    }
+    if (event.type === 'UPGRADE') {
+      runtimePlotter.recordEvent('UPGRADE', engine.time, engine.wave, { slot: event.slot });
+    }
     if (event.type === 'PULSE') {
       entityRenderer.spawnShockwaveEffect(
         event.x,
@@ -236,6 +259,15 @@ function loop(now) {
 
   entityRenderer.sync(engine, uiState.cameraMode, sceneManager.camera, dt);
   sceneManager.render();
+  runtimePlotter.update(engine, dt);
+  if (
+    (engine.status === 'VICTORY' || engine.status === 'DEFEAT') &&
+    !runtimePlotter.autoDownloaded
+  ) {
+    runtimePlotter.recordSample(engine);
+    runtimePlotter.autoDownloaded = true;
+    runtimePlotter.download();
+  }
   uiState.contextualHint = hintSystem.update(engine, dt);
   hud.update(engine, uiState, dt);
 }

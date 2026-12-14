@@ -13,31 +13,29 @@
 export class WaveDirector {
   constructor() {
     this.maxWaves = 3;
-    // --- BEGIN AI GENERATED: GitHub Copilot ---
     this.waveConfigs = [
       {
         wave: 1,
-        totalZombies: 12,
-        spawnInterval: 1.8,
-        archetypeCounts: { walker: 9, runner: 3, brute: 0 },
-        baseWeights: { walker: 0.75, runner: 0.25, brute: 0 }
+        totalZombies: 10,
+        spawnInterval: 1.7,
+        archetypeCounts: { walker: 7, runner: 3, brute: 0 },
+        baseWeights: { walker: 0.7, runner: 0.3, brute: 0 }
       },
       {
         wave: 2,
-        totalZombies: 18,
+        totalZombies: 15,
         spawnInterval: 1.45,
-        archetypeCounts: { walker: 10, runner: 6, brute: 2 },
-        baseWeights: { walker: 10 / 18, runner: 6 / 18, brute: 2 / 18 }
+        archetypeCounts: { walker: 8, runner: 5, brute: 2 },
+        baseWeights: { walker: 8 / 15, runner: 5 / 15, brute: 2 / 15 }
       },
       {
         wave: 3,
-        totalZombies: 25,
-        spawnInterval: 1.15,
-        archetypeCounts: { walker: 11, runner: 9, brute: 5 },
-        baseWeights: { walker: 11 / 25, runner: 9 / 25, brute: 5 / 25 }
+        totalZombies: 20,
+        spawnInterval: 1.2,
+        archetypeCounts: { walker: 9, runner: 7, brute: 4 },
+        baseWeights: { walker: 9 / 20, runner: 7 / 20, brute: 4 / 20 }
       }
     ];
-    // --- END AI GENERATED ---
   }
 
   getWaveConfig(waveNumber) {
@@ -55,9 +53,7 @@ export class WaveDirector {
     const totalUpgrades =
       (player.upgrades.fireRate - 1) +
       (player.upgrades.damage - 1) +
-      // --- BEGIN AI GENERATED: GitHub Copilot ---
       ((player.upgrades.ammoCapacity || 1) - 1) +
-      // --- END AI GENERATED ---
       (player.upgrades.pulse - 1);
     const upgradeRatio = Math.min(1, totalUpgrades / 6);
 

@@ -53,11 +53,11 @@ export const LOCALE_THEMES = {
     },
     strings: {
       gameTitle: 'MOUND WARS',
-      gameSubtitle: 'DURHAM SUMMIT DEFENCE',
+      gameSubtitle: 'THE MOUND AT JOSEPHINE BUTLER COLLEGE, DURHAM',
       // --- BEGIN AI GENERATED: GitHub Copilot ---
-      aboutTitle: 'Defend the Mound Beacon from Waves of Zombies.',
+      aboutTitle: 'Defend the Beacon from Waves of Zombies.',
       backstory:
-        'You are guarding the summit of Maiden Castle in Durham. Waves of zombies climb the steep slope to destroy the Beacon at the top. Blast them back down the hill, collect glowing Orbs to recharge your Blaster, and survive all 3 waves.',
+        'You are guarding the summit of The Mound at Josephine Butler College in Durham. Waves of zombies climb the steep slope to destroy the Beacon at the top. Blast them back down the hill, collect glowing Orbs to recharge your Blaster, and survive all 3 waves.',
       startBtn: 'START GAME',
       slideTitles: ['Backstory & Mission', 'Zombie Types', 'Weapons & Abilities', 'Controls Guide'],
       previousSlide: '← Previous',
@@ -84,7 +84,7 @@ export const LOCALE_THEMES = {
         'Unleashes a radial blast that pushes back nearby zombies and buys breathing room when surrounded.',
       zombieGuide: {
         walker: {
-          title: 'Shambler',
+          title: 'Walker',
           description: 'Steady speed and moderate health. Climbs in groups directly towards the Beacon.',
           symbol: '▲'
         },
@@ -152,7 +152,7 @@ export const LOCALE_THEMES = {
         1: { title: 'Fire Rate', stat: '+25% Fire Speed' },
         2: { title: 'Damage', stat: '+20 Shot Damage' },
         // --- BEGIN AI GENERATED: GitHub Copilot ---
-        4: { title: 'Energy Capacity', stat: '+15 Max Energy' },
+        4: { title: 'Max Energy', stat: '+15 Max Energy' },
         // --- END AI GENERATED ---
         3: { title: 'Beacon Repair', stat: '+30% Beacon HP' }
       },
@@ -165,8 +165,9 @@ export const LOCALE_THEMES = {
       ],
       victoryTitle: 'VICTORY',
       defeatTitle: 'DEFEAT',
-      endSummary: (points, hp) => `Score: ${points} • Beacon HP: ${hp}%`,
+      endSummary: (points, hp) => `The Mound at Josephine Butler College, Durham • Score: ${points} • Beacon HP: ${hp}%`,
       playAgain: 'PLAY AGAIN',
+      downloadPlot: 'Download Resource Plot (.png)',
       gameGuide: 'GAME GUIDE',
       guideTabs: { controls: 'Controls', zombies: 'Zombie Types', weapons: 'Weapons' },
       backToPause: '← Back to Pause Menu'
@@ -225,11 +226,11 @@ export const LOCALE_THEMES = {
     },
     strings: {
       gameTitle: 'माउंड वॉर्स',
-      gameSubtitle: 'स्टीफेंसन शिखर रक्षा',
+      gameSubtitle: 'जोसेफिन बटलर कॉलेज, डरहम में द माउंड',
       // --- BEGIN AI GENERATED: GitHub Copilot ---
-      aboutTitle: 'ज़ॉम्बी की लहरों से माउंड बीकन की रक्षा करें।',
+      aboutTitle: 'ज़ॉम्बी की लहरों से बीकन की रक्षा करें।',
       backstory:
-        'आप डरहम के मेडन कैसल की चोटी की रक्षा कर रहे हैं। ज़ॉम्बी की लहरें चोटी पर लगे बीकन को नष्ट करने के लिए चढ़ाई करती हैं। उन्हें ब्लास्टर से नीचे धकेलें, ऊर्जा भरने के लिए चमकते ऑर्ब इकट्ठा करें, और सभी 3 लहरों से बचें।',
+        'आप डरहम के जोसेफिन बटलर कॉलेज स्थित "द माउंड" के शिखर की रक्षा कर रहे हैं। ज़ॉम्बी की लहरें ऊपर लगे बीकन को नष्ट करने के लिए खड़ी ढलान चढ़ती हैं। उन्हें वापस नीचे धकेलें, ब्लास्टर रिचार्ज करने के लिए चमकते गोले इकट्ठा करें, और सभी 3 लहरों में जीवित रहें।',
       startBtn: 'खेल शुरू करें',
       slideTitles: ['कहानी और लक्ष्य', 'ज़ॉम्बी के प्रकार', 'हथियार और क्षमताएँ', 'नियंत्रण गाइड'],
       previousSlide: '← पिछला',
@@ -256,7 +257,7 @@ export const LOCALE_THEMES = {
         'गोलाकार धमाका पास के ज़ॉम्बी को पीछे धकेलता है और घिरने पर समय देता है।',
       zombieGuide: {
         walker: {
-          title: 'सामान्य ज़ॉम्बी',
+          title: 'वॉकर',
           description: 'स्थिर गति और मध्यम स्वास्थ्य। समूह में सीधे बीकन की ओर चढ़ता है।',
           symbol: '▲'
         },
@@ -324,7 +325,7 @@ export const LOCALE_THEMES = {
         1: { title: 'फायर रेट', stat: '+25% तेज़ फायर' },
         2: { title: 'डैमेज', stat: '+20 शॉट डैमेज' },
         // --- BEGIN AI GENERATED: GitHub Copilot ---
-        4: { title: 'ऊर्जा क्षमता', stat: '+15 अधिकतम ऊर्जा' },
+        4: { title: 'अधिकतम ऊर्जा', stat: '+15 अधिकतम ऊर्जा' },
         // --- END AI GENERATED ---
         3: { title: 'बीकन मरम्मत', stat: '+30% बीकन शक्ति' }
       },
@@ -337,8 +338,9 @@ export const LOCALE_THEMES = {
       ],
       victoryTitle: 'विजय!',
       defeatTitle: 'हार गए',
-      endSummary: (points, hp) => `स्कोर: ${points} • बीकन शक्ति: ${hp}%`,
+      endSummary: (points, hp) => `द माउंड, जोसेफिन बटलर कॉलेज, डरहम • स्कोर: ${points} • बीकन शक्ति: ${hp}%`,
       playAgain: 'फिर से खेलें',
+      downloadPlot: 'रिसोर्स प्लॉट डाउनलोड करें (.png)',
       gameGuide: 'खेल गाइड',
       guideTabs: { controls: 'नियंत्रण', zombies: 'ज़ॉम्बी प्रकार', weapons: 'हथियार' },
       backToPause: '← वापस जाएं'

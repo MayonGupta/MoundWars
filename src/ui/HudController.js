@@ -170,11 +170,11 @@ export class HudController {
           <h2 class="start-slide-title">${theme.strings.slideTitles[this.startSlide]}</h2>
           ${slideContent}
         </section>
-        <nav class="start-slide-nav" aria-label="${theme.strings.slideTitles[this.startSlide]}">
+        <nav class="intro-nav-bar" aria-label="${theme.strings.slideTitles[this.startSlide]}">
           <button type="button" id="btn-slide-prev" ${this.startSlide === 0 ? 'disabled' : ''}>
             ${theme.strings.previousSlide}
           </button>
-          <div class="start-slide-dots" role="group" aria-label="${theme.strings.slideTitles.join(' • ')}">
+          <div class="intro-dots" role="group" aria-label="${theme.strings.slideTitles.join(' • ')}">
             ${slideDots}
           </div>
           <button type="button" id="btn-slide-next" ${this.startSlide === 3 ? 'disabled' : ''}>
@@ -413,7 +413,7 @@ export class HudController {
             : theme.strings.ptsTag(formatLocaleNumber(option.cost, this.locale));
 
         return `
-          <div class="shop-tile">
+          <div class="upgrade-card">
             <div class="tile-icon">${iconMap[option.slot]}</div>
             <div class="tile-title">${localizedUpgrade.title}</div>
             ${subBadge}
@@ -698,9 +698,11 @@ export class HudController {
           ${won ? theme.strings.victoryTitle : theme.strings.defeatTitle}
         </h1>
         <p>${theme.strings.endSummary(formattedPoints, formattedHp)}</p>
+        <button class="next-wave-btn" id="btn-download-plot" style="margin-right:8px;">${theme.strings.downloadPlot}</button>
         <button class="next-wave-btn" id="btn-end-restart">${theme.strings.restartIntro}</button>
       </div>
     `;
+    this.endEl.querySelector('#btn-download-plot').onclick = () => this.callbacks.onDownloadPlot();
     this.endEl.querySelector('#btn-end-restart').onclick = () => this.callbacks.onRestart();
   }
 }

@@ -4,14 +4,12 @@ import { SpatialHashGrid } from './SpatialGrid.js';
 import { WaveDirector } from './Director.js';
 import { TelemetryRecorder } from './Telemetry.js';
 
-// --- BEGIN AI GENERATED: GitHub Copilot ---
 const ARCHETYPES = {
   walker: { hp: 70, speed: 2.773, radius: 0.62, points: 25, beaconDamage: 9.6 },
   runner: { hp: 45, speed: 4.071, radius: 0.52, points: 30, beaconDamage: 7.2 },
   brute: { hp: 165, speed: 1.829, radius: 0.82, points: 55, beaconDamage: 19.2 }
 };
 const BLASTER_KNOCKBACK_FORCE = 0.4 * 1.15;
-// --- END AI GENERATED ---
 
 export class GameEngine {
   constructor() {
@@ -26,9 +24,8 @@ export class GameEngine {
   reset(startInTitle = false) {
     this.time = 0;
     this.timeScale = 1;
-    // --- BEGIN AI GENERATED: Gemini ---
+    // The status enum stays independent of rendering; this is the core state machine.
     this.status = startInTitle ? 'TITLE' : 'PLAYING'; // 'TITLE' | 'PLAYING' | 'PAUSED' | 'WAVE_BREAK' | 'VICTORY' | 'DEFEAT'
-    // --- END AI GENERATED ---
     this.wave = 1;
     this.maxWaves = 3;
 
@@ -39,16 +36,14 @@ export class GameEngine {
       z: 4.4,
       speed: 6.2,
       isMoving: false,
-      // --- BEGIN AI GENERATED: GitHub Copilot ---
       ammo: 45,
       maxAmmo: 45,
-      // --- END AI GENERATED ---
       points: 0,
       fireCooldown: 0,
       fireInterval: 0.22,
       damage: 35,
       pulseCooldown: 0,
-      pulseCooldownMax: 6,
+      pulseCooldownMax: 9,
       pulseForce: 15,
       pulseFlashTimer: 0,
       hitMarkerTimer: 0,
@@ -56,9 +51,7 @@ export class GameEngine {
       upgrades: {
         fireRate: 1,
         damage: 1,
-        // --- BEGIN AI GENERATED: GitHub Copilot ---
         ammoCapacity: 1,
-        // --- END AI GENERATED ---
         pulse: 1
       },
       aimDir: { x: 0, y: -0.22, z: -1 }
@@ -101,22 +94,18 @@ export class GameEngine {
     return false;
   }
 
-  // --- BEGIN AI GENERATED: Gemini ---
   startGame() {
     if (this.status !== 'TITLE') return false;
     this.status = 'PLAYING';
     this._emit('WAVE_START', { wave: this.wave });
     return true;
   }
-  // --- END AI GENERATED ---
 
   _startWave(waveNum) {
     this.wave = waveNum;
-    // --- BEGIN AI GENERATED: GitHub Copilot ---
     const config = this.director.getWaveConfig(waveNum);
     this.waveTotalZombies = config.totalZombies;
     this.remainingArchetypes = { ...config.archetypeCounts };
-    // --- END AI GENERATED ---
     this.waveSpawned = 0;
     this.waveKills = 0;
     this.spawnTimer = 0.6;
@@ -124,7 +113,6 @@ export class GameEngine {
     this._emit('WAVE_START', { wave: waveNum });
   }
 
-  // --- BEGIN AI GENERATED: GitHub Copilot ---
   _sampleNextArchetype() {
     const remaining = this.remainingArchetypes || {};
     const availableTypes = Object.keys(remaining).filter((type) => remaining[type] > 0);
@@ -147,11 +135,13 @@ export class GameEngine {
     remaining[lastType] -= 1;
     return lastType;
   }
-  // --- END AI GENERATED ---
 
   startNextWave() {
     if (this.status !== 'WAVE_BREAK') return false;
     this.status = 'PLAYING';
+    // Beacon HP only changes through combat damage or the paid repair upgrade.
+    this.player.pulseCooldown = 0;
+    this.player.ammo = Math.min(this.player.maxAmmo, this.player.ammo + 18);
     this._startWave(this.wave + 1);
     return true;
   }
@@ -161,9 +151,7 @@ export class GameEngine {
     const maxLevel = 3;
     const fireCost = 60 * upgrades.fireRate;
     const damageCost = 60 * upgrades.damage;
-    // --- BEGIN AI GENERATED: GitHub Copilot ---
     const capacityCost = 60 * upgrades.ammoCapacity;
-    // --- END AI GENERATED ---
     const repairCost = 50;
     const needsRepair = this.beacon.hp < this.beacon.maxHp;
 
@@ -188,18 +176,16 @@ export class GameEngine {
         cost: damageCost,
         canBuy: this.player.points >= damageCost && upgrades.damage < maxLevel
       },
-      // --- BEGIN AI GENERATED: GitHub Copilot ---
       {
         slot: 4,
         type: 'stat',
-        title: 'Energy Capacity',
+        title: 'Max Energy',
         statText: '+15 Max Energy',
         level: upgrades.ammoCapacity,
         maxLevel,
         cost: capacityCost,
         canBuy: this.player.points >= capacityCost && upgrades.ammoCapacity < maxLevel
       },
-      // --- END AI GENERATED ---
       {
         slot: 3,
         type: 'powerup',
@@ -233,12 +219,10 @@ export class GameEngine {
       this.player.damage += 20;
     } else if (slot === 3) {
       this.beacon.hp = Math.min(this.beacon.maxHp, this.beacon.hp + 30);
-    // --- BEGIN AI GENERATED: GitHub Copilot ---
     } else if (slot === 4) {
       this.player.upgrades.ammoCapacity += 1;
       this.player.maxAmmo += 15;
       this.player.ammo = Math.min(this.player.maxAmmo, this.player.ammo + 15);
-    // --- END AI GENERATED ---
     }
 
     this._emit('UPGRADE', { slot });
@@ -274,6 +258,7 @@ export class GameEngine {
         zombie.x += (zombie.x / radius) * knockback;
         zombie.z += (zombie.z / radius) * knockback;
         zombie.y = this.map.getHeight(zombie.x, zombie.z);
+        zombie.stunTimer = 0.6;
         zombie.path = this._findPathToSummit(zombie.x, zombie.z);
         zombie.pathIndex = 0;
         zombie.waypointIndex = 0;
@@ -300,9 +285,7 @@ export class GameEngine {
       x,
       y: this.map.summitHeight,
       z,
-      // --- BEGIN AI GENERATED: GitHub Copilot ---
       amount: 18,
-      // --- END AI GENERATED ---
       life: 25
     });
   }
@@ -314,9 +297,7 @@ export class GameEngine {
   }
 
   _spawnZombie(spawnAngle = Math.random() * Math.PI * 2, forcedType = null) {
-    // --- BEGIN AI GENERATED: GitHub Copilot ---
     const type = forcedType || this._sampleNextArchetype();
-    // --- END AI GENERATED ---
     const stats = ARCHETYPES[type] || ARCHETYPES.walker;
     const spawnRadius = this.map.baseRadius + 1.5;
     const x = Math.cos(spawnAngle) * spawnRadius;
@@ -337,6 +318,7 @@ export class GameEngine {
       pointsReward: stats.points,
       beaconDamage: stats.beaconDamage,
       attackTimer: 0,
+      stunTimer: 0,
       hitFlash: 0,
       hitFlashTimer: 0,
       path: this._findPathToSummit(x, z),
@@ -356,7 +338,6 @@ export class GameEngine {
     this.player.aimDir = { x: dx / length, y: dy / length, z: dz / length };
   }
 
-  // --- BEGIN AI GENERATED: GitHub Copilot ---
   tryFire() {
     if (this.status !== 'PLAYING') return false;
     if (this.player.fireCooldown > 0 || this.player.ammo < 3) return false;
@@ -382,7 +363,6 @@ export class GameEngine {
     this._emit('FIRE');
     return true;
   }
-  // --- END AI GENERATED ---
 
   update(rawDt, input = { strafe: 0, forward: 0 }) {
     if (this.status !== 'PLAYING') return;
@@ -421,9 +401,7 @@ export class GameEngine {
         this._emit('VICTORY');
       } else {
         this.ammoDrops = [];
-        // --- BEGIN AI GENERATED: GitHub Copilot ---
         this.player.ammo = Math.min(this.player.maxAmmo, this.player.ammo + 18);
-        // --- END AI GENERATED ---
         this.player.pulseCooldown = 0;
 
         this.status = 'WAVE_BREAK';
@@ -496,6 +474,10 @@ export class GameEngine {
 
     for (let i = 0; i < this.zombies.length; i++) {
       const zombie = this.zombies[i];
+      if (zombie.stunTimer > 0) {
+        zombie.stunTimer = Math.max(0, zombie.stunTimer - dt);
+        continue;
+      }
       if (zombie.hitFlash > 0) {
         zombie.hitFlash = Math.max(0, zombie.hitFlash - dt);
         zombie.hitFlashTimer = zombie.hitFlash;
@@ -578,17 +560,16 @@ export class GameEngine {
             this.player.points += zombie.points;
             this.waveKills += 1;
             this.zombies.splice(j, 1);
-          // --- BEGIN AI GENERATED: GitHub Copilot ---
           } else {
             const radius = Math.hypot(zombie.x, zombie.z) || 1;
             zombie.x += (zombie.x / radius) * BLASTER_KNOCKBACK_FORCE;
             zombie.z += (zombie.z / radius) * BLASTER_KNOCKBACK_FORCE;
             zombie.y = this.map.getHeight(zombie.x, zombie.z);
+            zombie.stunTimer = 0.15;
             zombie.path = this._findPathToSummit(zombie.x, zombie.z);
             zombie.pathIndex = 0;
             zombie.waypointIndex = 0;
           }
-          // --- END AI GENERATED ---
           break;
         }
       }

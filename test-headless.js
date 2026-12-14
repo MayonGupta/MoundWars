@@ -62,7 +62,7 @@ assert.match(bruteHints.update(bruteHintEngine, 0.2), /Heavy Brute \[🛡️\] a
 const titleEngine = new GameEngine();
 assert.equal(titleEngine.player.maxAmmo, 45);
 assert.equal(titleEngine.player.ammo, 45);
-assert.equal(titleEngine.waveTotalZombies, 12);
+assert.equal(titleEngine.waveTotalZombies, 10);
 titleEngine.reset(true);
 assert.equal(titleEngine.status, 'TITLE');
 titleEngine.consumeEvents();
@@ -82,9 +82,9 @@ fireEngine.player.ammo = 2;
 assert.equal(fireEngine.tryFire(), false, 'A shot should not fire with less than three energy');
 
 const configuredWaves = [
-  { wave: 1, total: 12, interval: 1.8, walker: 9, runner: 3, brute: 0 },
-  { wave: 2, total: 18, interval: 1.45, walker: 10, runner: 6, brute: 2 },
-  { wave: 3, total: 25, interval: 1.15, walker: 11, runner: 9, brute: 5 }
+  { wave: 1, total: 10, interval: 1.7, walker: 7, runner: 3, brute: 0 },
+  { wave: 2, total: 15, interval: 1.45, walker: 8, runner: 5, brute: 2 },
+  { wave: 3, total: 20, interval: 1.2, walker: 9, runner: 7, brute: 4 }
 ];
 for (const expected of configuredWaves) {
   const waveEngine = new GameEngine();
@@ -103,6 +103,7 @@ for (const expected of configuredWaves) {
   });
 }
 const tunedZombieEngine = new GameEngine();
+assert.equal(tunedZombieEngine.player.pulseCooldownMax, 9);
 tunedZombieEngine.spawnZombie(0, 'walker');
 assert.equal(tunedZombieEngine.zombies[0].baseSpeed, 2.773);
 assert.equal(tunedZombieEngine.zombies[0].beaconDamage, 9.6);
@@ -179,13 +180,14 @@ capacityEngine.status = 'WAVE_BREAK';
 capacityEngine.player.points = 60;
 assert.equal(capacityEngine.buyUpgrade('ammoCapacity'), true);
 assert.equal(capacityEngine.player.maxAmmo, 60);
-assert.equal(capacityEngine.player.ammo, 60, 'An Energy Capacity upgrade should also refill the added capacity');
+assert.equal(capacityEngine.player.ammo, 60, 'A Max Energy upgrade should also refill the added capacity');
 // --- END AI GENERATED ---
 
 assert.equal(interWaveEngine.startNextWave(), true);
 assert.equal(interWaveEngine.status, 'PLAYING');
 assert.equal(interWaveEngine.wave, 2);
-assert.equal(interWaveEngine.waveTotalZombies, 18);
+assert.equal(interWaveEngine.waveTotalZombies, 15);
+assert.equal(interWaveEngine.beacon.hp, 80, 'Starting a new wave should not restore Beacon HP');
 
 const interWaveEvents = interWaveEngine.consumeEvents();
 assert.ok(interWaveEvents.some((event) => event.type === 'WAVE_BREAK'));

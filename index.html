@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mound Wars - Durham Campus Defence</title>
+    <title>Mound Wars - The Mound at Josephine Butler College, Durham</title>
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
@@ -402,8 +402,7 @@
       .start-top-row .lang-toggle-row { display: flex; }
       .start-top-row .lang-choice-btn { padding: 8px 10px; font-size: 12px; }
 
-      .start-music-btn,
-      .start-controls-toggle {
+      .start-music-btn {
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 8px;
         background: #0b0f19;
@@ -431,73 +430,7 @@
         letter-spacing: 0.04em;
       }
 
-      .start-backstory {
-        max-width: 470px;
-        margin: 0 auto 22px;
-        color: #cbd5e1;
-        font-size: 14px;
-        line-height: 1.65;
-      }
-
       /* --- BEGIN AI GENERATED: GitHub Copilot --- */
-      .start-heading h2 {
-        margin: 0 0 8px;
-        color: #e2e8f0;
-        font-size: 16px;
-        line-height: 1.4;
-      }
-
-      .core-controls {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 16px;
-      }
-
-      .core-control {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 9px;
-        border: 1px solid rgba(255, 255, 255, 0.11);
-        border-radius: 8px;
-        background: rgba(11, 15, 25, 0.7);
-        color: #cbd5e1;
-        font-size: 11px;
-        white-space: nowrap;
-      }
-
-      .core-control kbd {
-        color: var(--energy-color);
-        font-family: var(--font-mono);
-        font-size: 10px;
-        font-weight: 700;
-      }
-
-      .start-guides { display: flex; flex-direction: column; gap: 8px; }
-      .start-guides .start-controls-toggle { margin: 0; }
-
-      .guide-panel {
-        display: grid;
-        grid-template-rows: 0fr;
-        transition: grid-template-rows 0.22s ease;
-      }
-
-      .guide-panel.open { grid-template-rows: 1fr; }
-      .guide-panel-inner { min-height: 0; overflow: hidden; }
-      .guide-panel.open .guide-panel-inner { padding: 10px 4px 12px; }
-      .guide-panel h3 { margin: 8px 0; color: var(--energy-color); font-size: 13px; }
-
-      .guide-entry {
-        display: grid;
-        grid-template-columns: 32px 1fr;
-        align-items: start;
-        gap: 10px;
-        padding: 8px 4px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      }
-
       .guide-symbol {
         display: grid;
         width: 28px;
@@ -513,21 +446,7 @@
       .guide-symbol.walker { color: #38bdf8; }
       .guide-symbol.runner { color: #facc15; }
       .guide-symbol.brute { color: #f43f5e; }
-      .guide-entry h4 { margin: 0 0 3px; font-size: 12px; }
-      .guide-entry p { color: #cbd5e1; font-size: 11px; line-height: 1.45; }
       /* --- END AI GENERATED --- */
-
-      .start-controls-toggle {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-        margin-bottom: 10px;
-        text-align: left;
-      }
-
-      .start-controls-toggle:hover,
-      .start-music-btn:hover { border-color: var(--accent); }
 
       .start-cta {
         width: 100%;
@@ -646,15 +565,17 @@
         font-weight: 700;
       }
 
-      .start-slide-nav {
+      .intro-nav-bar {
         display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        grid-template-columns: 140px 1fr 140px;
         align-items: center;
-        gap: 8px;
+        gap: 12px;
+        width: 100%;
       }
 
-      .start-slide-nav button {
-        min-height: 38px;
+      .intro-nav-bar button {
+        width: 100%;
+        height: 42px;
         padding: 7px 10px;
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 8px;
@@ -665,26 +586,28 @@
         cursor: pointer;
       }
 
-      .start-slide-nav button:disabled {
+      .intro-nav-bar button:disabled {
         opacity: 0.42;
         cursor: default;
       }
 
-      .start-slide-nav #btn-slide-next { justify-self: end; }
+      .intro-nav-bar #btn-slide-next { justify-self: end; }
 
-      .start-slide-dots {
+      .intro-dots {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 10px;
       }
 
-      .start-slide-dots button {
-        min-width: 30px;
+      .intro-dots button {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
         border-radius: 999px;
       }
 
-      .start-slide-dots button[aria-current="step"] {
+      .intro-dots button[aria-current="step"] {
         border-color: var(--accent);
         background: color-mix(in srgb, var(--accent) 35%, #0b0f19);
         color: #fff;
@@ -737,16 +660,18 @@
         .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
 
-      .shop-tile {
+      .upgrade-card {
         background: #0b0f19;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 12px;
         padding: 16px;
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
         align-items: center;
         text-align: center;
         gap: 10px;
+        min-height: 220px;
       }
 
       .tile-icon {
@@ -776,7 +701,7 @@
 
       .tile-btn {
         width: 100%;
-        margin-top: 4px;
+        margin-top: auto;
         padding: 10px;
         border: none;
         border-radius: 8px;
@@ -1028,7 +953,8 @@
         .start-top-row .lang-toggle-row { display: flex; }
         .start-music-btn { width: auto; }
         #contextual-hint { top: 60px; padding: 8px 12px; border-radius: 12px; font-size: 11px; }
-        .core-controls { gap: 5px; }
+        .intro-nav-bar { grid-template-columns: 110px 1fr 110px; gap: 8px; }
+        .intro-dots { gap: 4px; }
         .core-control { padding: 5px 7px; font-size: 10px; }
         .start-slide-card { min-height: 0; padding: 16px; }
         .start-zombie-grid, .start-weapons-grid { grid-template-columns: 1fr; }
