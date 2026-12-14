@@ -20,7 +20,7 @@ UI/view/audio modules:
 - `src/ui/LocaleTheme.js`: bilingual dictionaries and cultural visual/audio tokens.
 - `src/ui/HudController.js`: intro carousel, compact HUD, pause/guide/end overlays.
 - `src/ui/ContextualHintSystem.js`: 200 ms hint evaluation with hysteresis and cooldown.
-- `src/ui/RuntimePlotter.js`: 1400 x 650 canvas chart and PNG download.
+- `src/ui/RuntimePlotter.js`: 1400 x 540 canvas split charts (`mound_wars_positive_loop.png` and `mound_wars_negative_loop.png`) and staggered PNG auto-download.
 - `src/view/SceneManager.js` / `EntityRenderer.js`: Three.js scene and procedural meshes.
 - `src/view/AudioManager.js`: Web Audio procedural menu/effect synthesis.
 
@@ -187,16 +187,35 @@ The rule clears and re-arms when ammo >= 24 or Orbs are gone, the swarm conditio
 or Shockwave is used, or the Brute leaves. Hints can be disabled in the pause menu.
 The central Foveal reticle and peripheral threat chevron are also toggleable.
 
-## 6. Runtime Resource Plot
+## 6. Split Runtime Resource Plots & End Screen
 
-`RuntimePlotter` is a presentation-only canvas chart. It samples every 0.5 seconds of
-active gameplay and records immediate pre/post-purchase samples for points. Captured
-fields are elapsed combat time, wave, Beacon HP percentage, Blaster energy percentage,
-points, active zombies, and event-marker counts. It marks Wave 1/2/3 starts and renders
-1400 x 650 pixels onto a white canvas. Beacon, energy, points and active-zombie series
-are plotted with academic colours and wave backgrounds/dividers. Orb pickups, Shockwave
-uses and upgrade purchases appear as event markers. A Victory or Defeat event triggers
-`mound_wars_runtime_plot.png`; the end screen also includes a manual download button.
+`RuntimePlotter` is a presentation-only canvas module. It samples every 0.5 seconds of
+active gameplay and records immediate state samples on wave starts, wave breaks,
+Summit Orb pickups, and pre/post-purchase upgrade transactions. Captured fields are
+elapsed combat time, wave, Beacon HP percentage, Blaster energy percentage, points,
+active zombies, and event-marker counts.
+
+On `VICTORY` or `DEFEAT`, `RuntimePlotter` automatically downloads two separate
+`1400 x 540 px` white-background (`#ffffff`) PNG charts staggered by `250 ms` (with
+no manual download button shown on the end screen):
+- `mound_wars_positive_loop.png`: Plots **Points Balance (PTS)** as a solid stepped
+  amber/gold line (`#d97706`) on the left Y-axis (`0` to `maxPoints` PTS), **Active Zombies**
+  as a solid crimson line (`#dc2626`) on the unscaled right Y-axis (`0` to `maxZombies + 2`),
+  and purple diamond **`Upgrade Purchase (U)`** markers (`#7c3aed`) directly on the Points curve.
+- `mound_wars_negative_loop.png`: Plots **`Beacon Health (%)`** (`#16a34a`) and
+  **`Blaster Energy (%)`** (`#0284c7`) on a unified `0%`–`100%` left Y-axis, with blue
+  circle **`Summit Orb (+18 Energy)`** markers on the Blaster Energy curve and violet
+  triangle **`Shockwave (S)`** markers (`#9333ea`).
+
+Both charts enforce a `115 px` top margin (title at `y = 32 px`, legend pill at `y = 64 px`,
+`WAVE 1–3` headers cleanly separated above the `y = 115 px` plot box) and explicit X-axis
+second intervals every `10s` (or `5s` for runs under `60s`).
+
+The Victory and Defeat overlays display a bilingual congratulatory or defeat message,
+`Waves Survived` (`3 / 3` on Victory, `max(0, wave - 1) / 3` on Defeat) and
+`Zombies Eliminated` (`totalKills`), and a single centred `RESTART` (`पुनः आरंभ करें`)
+button returning to the intro carousel. In `hi-IN` mode, Blaster Energy uses bright
+gold (`#fbbf24`) against deep crimson (`#ef4444`) for Shockwave to ensure high visual contrast.
 
 ## 7. Generative AI Usage Table
 
@@ -204,6 +223,7 @@ uses and upgrade purchases appear as event markers. A Victory or Defeat event tr
 |---|---|---|---|
 | GitHub Copilot (current model reported as GPT-4o / Claude-class) | Four-slide UI, HUD, pause guide, chart/UI scaffolding and audio/rendering boilerplate | `src/ui/HudController.js`, `src/ui/RuntimePlotter.js`, procedural blocks in `src/view/EntityRenderer.js`, `src/view/AudioManager.js`, and selected CSS/HTML structure, enclosed in explicit Copilot audit comments | AI drafts were separated from core rules, layout alignment was corrected, final naming and balance values were applied, and all changes were checked with headless tests and a production build |
 | Google Gemini 3 Flash | Earlier UI/audio/Three.js scaffold and event integration work | Earlier scene, audio and UI scaffolding; those original Gemini audit blocks remain only where the current source still contains them | Core state and mechanics were retained as student-authored pure logic, AI DOM/rendering assumptions were reviewed, and headless/browser smoke tests verified behaviour |
+| Google Gemini (Antigravity) | Split positive/negative telemetry PNG plots, end-screen overhaul, `hi-IN` HUD contrast polish, and documentation updates | `src/ui/RuntimePlotter.js`, Victory/Defeat overlay & `totalKills` wiring in `src/ui/HudController.js`, `src/ui/LocaleTheme.js`, `src/main.js`, and `index.html` CSS rules, enclosed in explicit `Google Gemini (Antigravity)` audit comments | Verified zero changes to `src/core/` headless rules, checked anti-overlap canvas geometry and bilingual strings, and validated with `node test-headless.js` and `npm run build` |
 
 ## 8. Submission Verification
 
@@ -213,5 +233,5 @@ uses and upgrade purchases appear as event markers. A Victory or Defeat event tr
 - Upgrade card flex alignment keeps purchase buttons level.
 - Wave counts are 10/15/20 and spawn intervals are 1.7/1.45/1.2 seconds.
 - Core state and gameplay math remain free of DOM, Three.js, Web Audio and CSS imports.
-- The runtime plot auto-downloads and exposes a manual end-screen download.
+- Two split runtime plots (`mound_wars_positive_loop.png` and `mound_wars_negative_loop.png`) auto-download on game end with no manual end-screen download button.
 - README.txt and REPORT_CONTEXT.md document the final implementation.

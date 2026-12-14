@@ -19,7 +19,8 @@ const uiState = {
   cameraMode: 'FPS',
   fovealCues: true,
   contextualHints: true,
-  contextualHint: ''
+  contextualHint: '',
+  totalKills: 0
 };
 const hintSystem = new ContextualHintSystem();
 const runtimePlotter = new RuntimePlotter();
@@ -32,6 +33,7 @@ function restartToIntro() {
   if (document.pointerLockElement) document.exitPointerLock();
   engine.reset(true);
   engine.consumeEvents();
+  uiState.totalKills = 0;
   hintSystem.resetRun();
   runtimePlotter.reset();
   hud.setStartSlide(0);
@@ -93,7 +95,6 @@ const hud = new HudController({
     return uiState.contextualHints;
   },
   onBuyUpgrade: buyUpgrade,
-  onDownloadPlot: () => runtimePlotter.download(),
   onNextWave: handleNextWave,
   onToggleCamera: () => {
     sceneManager.toggleCameraMode();
@@ -224,15 +225,20 @@ function loop(now) {
   for (const event of events) {
     if (event.type === 'WAVE_START') {
       runtimePlotter.recordWaveStart(event.wave, engine.time);
+      runtimePlotter.recordSample(engine);
     }
     if (event.type === 'PULSE') {
       runtimePlotter.recordEvent('PULSE', engine.time, engine.wave);
     }
     if (event.type === 'ORB_COLLECTED') {
       runtimePlotter.recordEvent('ORB_COLLECTED', engine.time, engine.wave);
+      runtimePlotter.recordSample(engine);
     }
     if (event.type === 'UPGRADE') {
       runtimePlotter.recordEvent('UPGRADE', engine.time, engine.wave, { slot: event.slot });
+    }
+    if (event.type === 'WAVE_BREAK') {
+      runtimePlotter.recordSample(engine);
     }
     if (event.type === 'PULSE') {
       entityRenderer.spawnShockwaveEffect(
@@ -244,6 +250,7 @@ function loop(now) {
       );
     }
     if (event.type === 'HIT') {
+      if (event.killed) uiState.totalKills += 1;
       hud.triggerHitmarker(event.killed);
       entityRenderer.spawnImpactSparks(event.x, event.y, event.z, event.killed);
     }

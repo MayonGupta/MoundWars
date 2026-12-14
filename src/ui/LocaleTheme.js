@@ -163,11 +163,16 @@ export const LOCALE_THEMES = {
         { action: 'Unleash Shockwave', key: 'Space' },
         { action: 'Pause, Cognitive Settings & Guide', key: 'P' }
       ],
+      // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
       victoryTitle: 'VICTORY',
       defeatTitle: 'DEFEAT',
-      endSummary: (points, hp) => `The Mound at Josephine Butler College, Durham • Score: ${points} • Beacon HP: ${hp}%`,
+      victoryMessage: 'Congratulations — you defended The Mound and saved Durham!',
+      defeatMessage: 'Better luck next time — the zombies overwhelmed the Beacon.',
+      endStats: (wavesSurvived, maxWaves, totalKills) =>
+        `Waves Survived: ${wavesSurvived} / ${maxWaves}  •  Zombies Eliminated: ${totalKills}`,
       playAgain: 'PLAY AGAIN',
-      downloadPlot: 'Download Resource Plot (.png)',
+      endRestart: 'RESTART',
+      // --- END AI GENERATED ---
       gameGuide: 'GAME GUIDE',
       guideTabs: { controls: 'Controls', zombies: 'Zombie Types', weapons: 'Weapons' },
       backToPause: '← Back to Pause Menu'
@@ -217,12 +222,14 @@ export const LOCALE_THEMES = {
       shockwaveRingHex: 0xfde047,
       orbCoreHex: 0xfacc15,
       orbShellHex: 0xf97316,
+      // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
       cssAccent: '#f97316',
-      cssEnergy: '#f59e0b',
-      cssPulse: '#fb923c',
-      cssShockwave: '#fb923c',
+      cssEnergy: '#fbbf24',
+      cssPulse: '#ef4444',
+      cssShockwave: '#ef4444',
       cssPulseReady: '#fde047',
       cssPoints: '#2dd4bf'
+      // --- END AI GENERATED ---
     },
     strings: {
       gameTitle: 'माउंड वॉर्स',
@@ -336,11 +343,16 @@ export const LOCALE_THEMES = {
         { action: 'शॉकवेव छोड़ें', key: 'Space' },
         { action: 'रोकें, सेटिंग्स और गाइड', key: 'P' }
       ],
-      victoryTitle: 'विजय!',
-      defeatTitle: 'हार गए',
-      endSummary: (points, hp) => `द माउंड, जोसेफिन बटलर कॉलेज, डरहम • स्कोर: ${points} • बीकन शक्ति: ${hp}%`,
+      // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
+      victoryTitle: 'विजय',
+      defeatTitle: 'हार',
+      victoryMessage: 'बधाई हो — आपने द माउंड की रक्षा की और डरहम को बचा लिया!',
+      defeatMessage: 'अगली बार बेहतर शुभकामनाएँ — ज़ॉम्बी ने बीकन को नष्ट कर दिया।',
+      endStats: (wavesSurvived, maxWaves, totalKills) =>
+        `जीवित लहरें: ${wavesSurvived} / ${maxWaves}  •  ज़ॉम्बी समाप्त: ${totalKills}`,
       playAgain: 'फिर से खेलें',
-      downloadPlot: 'रिसोर्स प्लॉट डाउनलोड करें (.png)',
+      endRestart: 'पुनः आरंभ करें',
+      // --- END AI GENERATED ---
       gameGuide: 'खेल गाइड',
       guideTabs: { controls: 'नियंत्रण', zombies: 'ज़ॉम्बी प्रकार', weapons: 'हथियार' },
       backToPause: '← वापस जाएं'

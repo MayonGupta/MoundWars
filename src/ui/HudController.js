@@ -103,7 +103,9 @@ export class HudController {
     this._renderRadar(engine, theme);
     this._renderShop(engine, theme);
     this._renderPause(engine, theme, uiState);
-    this._renderEnd(engine, theme);
+    // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
+    this._renderEnd(engine, theme, uiState);
+    // --- END AI GENERATED ---
     this._renderFoveal(engine, uiState);
     this._renderContextualHint(uiState.contextualHint);
   }
@@ -673,7 +675,8 @@ export class HudController {
     }
   }
 
-  _renderEnd(engine, theme) {
+  // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
+  showEndScreen(engine, theme = LOCALE_THEMES[this.locale], uiState = {}) {
     if (engine.status !== 'VICTORY' && engine.status !== 'DEFEAT') {
       this.endEl.classList.remove('visible');
       this.endEl.removeAttribute('role');
@@ -682,27 +685,35 @@ export class HudController {
       return;
     }
 
-    const key = `${engine.status}|${engine.player.points}|${engine.beacon.hp}`;
+    const won = engine.status === 'VICTORY';
+    const wavesSurvived = won ? engine.maxWaves : Math.max(0, engine.wave - 1);
+    const totalKills = uiState?.totalKills ?? engine.waveKills ?? 0;
+    const key = `${this.locale}|${engine.status}|${wavesSurvived}|${totalKills}`;
     this.endEl.classList.add('visible');
     this.endEl.setAttribute('role', 'dialog');
     this.endEl.setAttribute('aria-modal', 'true');
     if (key === this._lastEndKey) return;
     this._lastEndKey = key;
 
-    const won = engine.status === 'VICTORY';
-    const formattedPoints = formatLocaleNumber(engine.player.points, this.locale);
-    const formattedHp = formatLocaleNumber(Math.round(engine.beacon.hp), this.locale);
+    const formattedSurvived = formatLocaleNumber(wavesSurvived, this.locale);
+    const formattedMaxWaves = formatLocaleNumber(engine.maxWaves, this.locale);
+    const formattedKills = formatLocaleNumber(totalKills, this.locale);
+
     this.endEl.innerHTML = `
       <div class="end-box">
         <h1 style="color:${won ? '#4ade80' : '#f87171'}">
           ${won ? theme.strings.victoryTitle : theme.strings.defeatTitle}
         </h1>
-        <p>${theme.strings.endSummary(formattedPoints, formattedHp)}</p>
-        <button class="next-wave-btn" id="btn-download-plot" style="margin-right:8px;">${theme.strings.downloadPlot}</button>
-        <button class="next-wave-btn" id="btn-end-restart">${theme.strings.restartIntro}</button>
+        <p class="end-message">${won ? theme.strings.victoryMessage : theme.strings.defeatMessage}</p>
+        <p class="end-stats">${theme.strings.endStats(formattedSurvived, formattedMaxWaves, formattedKills)}</p>
+        <button class="next-wave-btn end-restart-btn" id="btn-end-restart">${theme.strings.endRestart}</button>
       </div>
     `;
-    this.endEl.querySelector('#btn-download-plot').onclick = () => this.callbacks.onDownloadPlot();
     this.endEl.querySelector('#btn-end-restart').onclick = () => this.callbacks.onRestart();
   }
+
+  _renderEnd(engine, theme, uiState) {
+    this.showEndScreen(engine, theme, uiState);
+  }
+  // --- END AI GENERATED ---
 }
