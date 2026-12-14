@@ -1,8 +1,134 @@
 import assert from 'node:assert/strict';
 import { GameEngine } from './src/core/GameEngine.js';
+import { ContextualHintSystem } from './src/ui/ContextualHintSystem.js';
 
 const engine = new GameEngine();
 console.log('Slice 4 Headless Verification Started. Wave:', engine.wave);
+
+// --- BEGIN AI GENERATED: GitHub Copilot ---
+const hintEngine = {
+  status: 'PLAYING',
+  wave: 1,
+  player: { ammo: 12, maxAmmo: 45, pulseCooldown: 0, pulseCooldownMax: 6 },
+  beacon: { hp: 100, maxHp: 100 },
+  ammoDrops: [{}],
+  zombies: []
+};
+const lowThresholdEngine = {
+  ...hintEngine,
+  player: { ...hintEngine.player, ammo: 13 }
+};
+const thresholdHints = new ContextualHintSystem();
+assert.equal(thresholdHints.update(lowThresholdEngine, 0.2), '');
+const hints = new ContextualHintSystem();
+assert.match(hints.update(hintEngine, 0.2), /Low Blaster Energy/);
+assert.equal(hints.update(hintEngine, 4), '');
+assert.equal(hints.update(hintEngine, 6), '', 'A fired rule must observe its cooldown');
+hintEngine.player.ammo = 24;
+hints.update(hintEngine, 0.2);
+hintEngine.player.ammo = 12;
+assert.match(hints.update(hintEngine, 0.2), /Low Blaster Energy/, 'Clearing the condition rearms its rule');
+
+const hindiHints = new ContextualHintSystem();
+hindiHints.setLocale('hi-IN');
+assert.match(hindiHints.update(hintEngine, 0.2), /ब्लास्टर ऊर्जा कम है/);
+
+const swarmEngine = {
+  status: 'PLAYING',
+  wave: 1,
+  player: { ammo: 45, maxAmmo: 45, pulseCooldown: 0, pulseCooldownMax: 6 },
+  beacon: { hp: 100, maxHp: 100 },
+  ammoDrops: [],
+  zombies: [
+    { type: 'walker', x: 2, z: 0 },
+    { type: 'runner', x: -2, z: 0 }
+  ]
+};
+const swarmHints = new ContextualHintSystem();
+assert.match(swarmHints.update(swarmEngine, 0.2), /Press \[SPACE\]/);
+
+const bruteHintEngine = {
+  status: 'PLAYING',
+  wave: 2,
+  player: { ammo: 45, maxAmmo: 45, pulseCooldown: 0, pulseCooldownMax: 6 },
+  beacon: { hp: 100, maxHp: 100 },
+  ammoDrops: [],
+  zombies: [{ type: 'brute', x: 30, z: 30 }]
+};
+const bruteHints = new ContextualHintSystem();
+assert.match(bruteHints.update(bruteHintEngine, 0.2), /Heavy Brute \[🛡️\] approaching/);
+// --- END AI GENERATED ---
+
+const titleEngine = new GameEngine();
+assert.equal(titleEngine.player.maxAmmo, 45);
+assert.equal(titleEngine.player.ammo, 45);
+assert.equal(titleEngine.waveTotalZombies, 12);
+titleEngine.reset(true);
+assert.equal(titleEngine.status, 'TITLE');
+titleEngine.consumeEvents();
+titleEngine.update(1);
+assert.equal(titleEngine.time, 0, 'Simulation should remain paused on the title screen');
+assert.equal(titleEngine.startGame(), true);
+assert.equal(titleEngine.status, 'PLAYING');
+assert.deepEqual(titleEngine.consumeEvents().map((event) => event.type), ['WAVE_START']);
+assert.equal(titleEngine.startGame(), false, 'Starting should only work from the title state');
+
+// --- BEGIN AI GENERATED: GitHub Copilot ---
+const fireEngine = new GameEngine();
+assert.equal(fireEngine.tryFire(), true);
+assert.equal(fireEngine.player.ammo, 42, 'Each shot should consume three energy');
+fireEngine.player.fireCooldown = 0;
+fireEngine.player.ammo = 2;
+assert.equal(fireEngine.tryFire(), false, 'A shot should not fire with less than three energy');
+
+const configuredWaves = [
+  { wave: 1, total: 12, interval: 1.8, walker: 9, runner: 3, brute: 0 },
+  { wave: 2, total: 18, interval: 1.45, walker: 10, runner: 6, brute: 2 },
+  { wave: 3, total: 25, interval: 1.15, walker: 11, runner: 9, brute: 5 }
+];
+for (const expected of configuredWaves) {
+  const waveEngine = new GameEngine();
+  waveEngine._startWave(expected.wave);
+  assert.equal(waveEngine.waveTotalZombies, expected.total);
+  assert.equal(waveEngine.director.getWaveConfig(expected.wave).spawnInterval, expected.interval);
+  for (let i = 0; i < expected.total; i++) waveEngine._spawnZombie();
+  const counts = waveEngine.zombies.reduce((result, zombie) => {
+    result[zombie.type] += 1;
+    return result;
+  }, { walker: 0, runner: 0, brute: 0 });
+  assert.deepEqual(counts, {
+    walker: expected.walker,
+    runner: expected.runner,
+    brute: expected.brute
+  });
+}
+const tunedZombieEngine = new GameEngine();
+tunedZombieEngine.spawnZombie(0, 'walker');
+assert.equal(tunedZombieEngine.zombies[0].baseSpeed, 2.773);
+assert.equal(tunedZombieEngine.zombies[0].beaconDamage, 9.6);
+
+const knockbackEngine = new GameEngine();
+knockbackEngine.zombies = [];
+knockbackEngine.spawnZombie(Math.PI / 2, 'walker');
+const knockbackTarget = knockbackEngine.zombies[0];
+knockbackTarget.x = 0;
+knockbackTarget.z = -4;
+knockbackTarget.y = knockbackEngine.map.getHeight(knockbackTarget.x, knockbackTarget.z);
+knockbackTarget.hp = 100;
+knockbackTarget.path = [{ x: 0, y: knockbackTarget.y, z: -4 }];
+knockbackEngine.projectiles.push({
+  x: 0,
+  y: knockbackTarget.y + 0.9,
+  z: -4,
+  vx: 0,
+  vy: 0,
+  vz: 0,
+  damage: 35,
+  life: 1
+});
+knockbackEngine._updateProjectiles(1 / 60);
+assert.ok(knockbackTarget.z < -4.4, 'A surviving hit should knock a zombie back down the slope');
+// --- END AI GENERATED ---
 
 engine.spawnZombie(Math.PI / 2, 'walker');
 const target = engine.zombies[engine.zombies.length - 1];
@@ -42,14 +168,24 @@ assert.equal(interWaveEngine.time, breakTime, 'Simulation should pause during th
 
 interWaveEngine.player.points = 120;
 interWaveEngine.beacon.hp = 50;
-assert.equal(interWaveEngine.getUpgradeOptions().length, 3);
+assert.equal(interWaveEngine.getUpgradeOptions().length, 4);
 assert.equal(interWaveEngine.buyUpgrade(2), true, 'Upgrades should be purchasable during the break');
 assert.equal(interWaveEngine.buyUpgrade(3), true, 'Beacon repair should be purchasable during the break');
 assert.equal(interWaveEngine.beacon.hp, 80);
+
+// --- BEGIN AI GENERATED: GitHub Copilot ---
+const capacityEngine = new GameEngine();
+capacityEngine.status = 'WAVE_BREAK';
+capacityEngine.player.points = 60;
+assert.equal(capacityEngine.buyUpgrade('ammoCapacity'), true);
+assert.equal(capacityEngine.player.maxAmmo, 60);
+assert.equal(capacityEngine.player.ammo, 60, 'An Energy Capacity upgrade should also refill the added capacity');
+// --- END AI GENERATED ---
+
 assert.equal(interWaveEngine.startNextWave(), true);
 assert.equal(interWaveEngine.status, 'PLAYING');
 assert.equal(interWaveEngine.wave, 2);
-assert.equal(interWaveEngine.waveTotalZombies, 14);
+assert.equal(interWaveEngine.waveTotalZombies, 18);
 
 const interWaveEvents = interWaveEngine.consumeEvents();
 assert.ok(interWaveEvents.some((event) => event.type === 'WAVE_BREAK'));
@@ -73,11 +209,11 @@ orbEngine.ammoDrops.push({
   x: orbEngine.player.x,
   y: orbEngine.player.y,
   z: orbEngine.player.z,
-  amount: 15,
+  amount: 18,
   life: 5
 });
 orbEngine.update(1 / 60);
-assert.equal(orbEngine.player.ammo, 35, 'Walking over an energy orb should restore ammo');
+assert.equal(orbEngine.player.ammo, 38, 'Walking over an energy orb should restore 18 energy');
 assert.ok(orbEngine.consumeEvents().some((event) => event.type === 'ORB_COLLECTED'));
 
 const pulseEngine = new GameEngine();
@@ -87,7 +223,7 @@ pulseEngine.ammoDrops.push({
   x: pulseEngine.player.x,
   y: pulseEngine.player.y,
   z: pulseEngine.player.z - 2,
-  amount: 15,
+  amount: 18,
   life: 5
 });
 assert.equal(pulseEngine.triggerBeaconPulse(), true);

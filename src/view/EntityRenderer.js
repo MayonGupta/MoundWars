@@ -1,20 +1,89 @@
 import * as THREE from 'three';
+import { LOCALE_THEMES } from '../ui/LocaleTheme.js';
+
+const DEFAULT_UK_PALETTES = LOCALE_THEMES['en-GB'].zombiePalettes;
+const HIGH_CONTRAST_PALETTES = {
+  walker: {
+    skin: 0xfacc15,
+    coat: 0x1e293b,
+    trim: 0x38bdf8,
+    pants: 0x0f172a,
+    eye: 0x000000,
+    crystal: null,
+    scale: 1.0,
+    headwear: 'cap'
+  },
+  runner: {
+    skin: 0xf97316,
+    coat: 0x431407,
+    trim: 0x38bdf8,
+    pants: 0x1c1917,
+    eye: 0xffffff,
+    crystal: null,
+    scale: 1.0,
+    headwear: 'hood'
+  },
+  brute: {
+    skin: 0xe879f9,
+    coat: 0x1e1b4b,
+    trim: 0x38bdf8,
+    pants: 0x090d16,
+    eye: 0xffffff,
+    crystal: 0x38bdf8,
+    scale: 1.45,
+    headwear: 'helm'
+  }
+};
 
 function disposeObjectMaterials(object) {
   const materials = new Set();
+  const textures = new Set();
   object.traverse((child) => {
     if (!child.material) return;
     for (const material of Array.isArray(child.material) ? child.material : [child.material]) {
       materials.add(material);
+      if (material.map) textures.add(material.map);
     }
   });
   for (const material of materials) material.dispose();
+  for (const texture of textures) texture.dispose();
 }
+
+// --- BEGIN AI GENERATED: GitHub Copilot ---
+const ZOMBIE_BADGE_COLORS = {
+  walker: 0x38bdf8,
+  runner: 0xfacc15,
+  brute: 0xf43f5e
+};
+
+function drawZombieSymbol(context, type) {
+  const symbols = { walker: '▲', runner: '⚡︎', brute: '🛡︎' };
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.font = 'bold 88px "Segoe UI Symbol", Arial, sans-serif';
+  const symbol = symbols[type] || '▲';
+  if (type === 'brute') {
+    context.strokeStyle = '#fff';
+    context.lineWidth = 3;
+    context.strokeText(symbol, 64, 66);
+  }
+  context.fillText(symbol, 64, 66);
+}
+// --- END AI GENERATED ---
 
 export class EntityRenderer {
   constructor(scene) {
     this.scene = scene;
     this.highContrast = false;
+    this.zombiePalettes = DEFAULT_UK_PALETTES;
+    this.themeColors = {
+      accentHex: 0xa855f7,
+      secondaryHex: 0x38bdf8,
+      shockwaveArcHex: 0xe879f9,
+      shockwaveRingHex: 0x38bdf8,
+      orbCoreHex: 0x38bdf8,
+      orbShellHex: 0xd946ef
+    };
     this.zombieMeshes = new Map();
     this.projMeshes = new Map();
     this.dropMeshes = new Map();
@@ -30,6 +99,18 @@ export class EntityRenderer {
       shoulderPad: new THREE.BoxGeometry(0.26, 0.22, 0.30),
       spike: new THREE.BoxGeometry(0.10, 0.24, 0.10),
       chestVein: new THREE.BoxGeometry(0.34, 0.07, 0.28),
+      collar: new THREE.BoxGeometry(0.52, 0.12, 0.30),
+      sash: new THREE.BoxGeometry(0.51, 0.11, 0.29),
+      hood: new THREE.BoxGeometry(0.50, 0.50, 0.44),
+      cap: new THREE.BoxGeometry(0.50, 0.13, 0.48),
+      capBrim: new THREE.BoxGeometry(0.54, 0.05, 0.42),
+      helm: new THREE.BoxGeometry(0.50, 0.22, 0.48),
+      pagri: new THREE.BoxGeometry(0.52, 0.22, 0.48),
+      headwearBand: new THREE.BoxGeometry(0.54, 0.06, 0.50),
+      cloak: new THREE.BoxGeometry(0.54, 0.60, 0.12),
+      cloakHem: new THREE.BoxGeometry(0.56, 0.08, 0.14),
+      speedBand: new THREE.BoxGeometry(0.24, 0.06, 0.23),
+      shoulderStripe: new THREE.BoxGeometry(0.22, 0.10, 0.22),
       hpBg: new THREE.PlaneGeometry(1.05, 0.13),
       hpFill: new THREE.PlaneGeometry(0.99, 0.08),
       projCore: new THREE.SphereGeometry(0.14, 8, 8),
@@ -41,7 +122,7 @@ export class EntityRenderer {
 
     this.playerMarker = new THREE.Mesh(
       new THREE.ConeGeometry(0.6, 1.5, 12),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      new THREE.MeshBasicMaterial({ color: this.themeColors.secondaryHex })
     );
     this.scene.add(this.playerMarker);
   }
@@ -55,84 +136,63 @@ export class EntityRenderer {
     this.zombieMeshes.clear();
   }
 
-  _getArchetypePalette(type) {
-    if (this.highContrast) {
-      return {
-        walker: {
-          skin: 0xfacc15,
-          shirt: 0x1e293b,
-          pants: 0x0f172a,
-          eye: 0x000000,
-          emissiveEye: false,
-          vein: null,
-          scale: 1.0
-        },
-        runner: {
-          skin: 0xf97316,
-          shirt: 0x431407,
-          pants: 0x1c1917,
-          eye: 0xffffff,
-          emissiveEye: true,
-          vein: null,
-          scale: 0.92
-        },
-        brute: {
-          skin: 0xe879f9,
-          shirt: 0x1e1b4b,
-          pants: 0x090d16,
-          eye: 0xffffff,
-          emissiveEye: true,
-          vein: 0x38bdf8,
-          scale: 1.48
+  setTheme(theme) {
+    if (!theme) return;
+    if (theme.colors) {
+      this.themeColors = { ...this.themeColors, ...theme.colors };
+      this.playerMarker.material.color.setHex(this.themeColors.secondaryHex);
+
+      for (const orb of this.dropMeshes.values()) {
+        orb.children[0].material.color.setHex(this.themeColors.orbCoreHex);
+        orb.children[1].material.color.setHex(this.themeColors.orbShellHex);
+      }
+      for (const projectile of this.projMeshes.values()) {
+        projectile.children[1].material.color.setHex(this.themeColors.accentHex);
+      }
+      for (const shockwave of this.shockwaves) {
+        shockwave.arcMat.color.setHex(this.themeColors.shockwaveArcHex);
+        shockwave.ringMat.color.setHex(this.themeColors.shockwaveRingHex);
+      }
+      for (const spark of this.sparks) {
+        if (spark.themeColorKey) {
+          spark.mesh.material.color.setHex(this.themeColors[spark.themeColorKey]);
         }
-      }[type];
+      }
     }
 
-    return {
-      walker: {
-        skin: 0x5d8c43,
-        shirt: 0x15808d,
-        pants: 0x374151,
-        eye: 0x111827,
-        emissiveEye: false,
-        vein: null,
-        scale: 1.0
-      },
-      runner: {
-        skin: 0xd97706,
-        shirt: 0x78350f,
-        pants: 0x451a03,
-        eye: 0xfef08a,
-        emissiveEye: true,
-        vein: 0xf59e0b,
-        scale: 0.92
-      },
-      brute: {
-        skin: 0x261d36,
-        shirt: 0x181224,
-        pants: 0x120d1c,
-        eye: 0xe879f9,
-        emissiveEye: true,
-        vein: 0xc084fc,
-        scale: 1.48
+    if (theme.zombiePalettes) {
+      this.zombiePalettes = theme.zombiePalettes;
+      for (const entry of this.zombieMeshes.values()) {
+        this.scene.remove(entry.root);
+        disposeObjectMaterials(entry.root);
       }
-    }[type];
+      this.zombieMeshes.clear();
+    }
   }
 
+  // --- BEGIN AI GENERATED: GitHub Copilot ---
   _createZombieRig(zombie) {
-    const palette = this._getArchetypePalette(zombie.type);
+    const paletteSet = this.highContrast ? HIGH_CONTRAST_PALETTES : this.zombiePalettes;
+    const pal = (paletteSet || DEFAULT_UK_PALETTES)[zombie.type];
     const root = new THREE.Group();
     const bodyGroup = new THREE.Group();
-    bodyGroup.scale.setScalar(palette.scale);
+    const bodyWidth = zombie.type === 'runner' ? 0.88 : 1;
+    const bodyHeight = zombie.type === 'runner' ? 1.05 : 1;
+    bodyGroup.scale.set(pal.scale * bodyWidth, pal.scale * bodyHeight, pal.scale);
     root.add(bodyGroup);
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: palette.skin, roughness: 0.75 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: palette.shirt, roughness: 0.85 });
-    const pantsMat = new THREE.MeshStandardMaterial({ color: palette.pants, roughness: 0.85 });
-    const eyeMat = palette.emissiveEye
-      ? new THREE.MeshBasicMaterial({ color: palette.eye })
-      : new THREE.MeshStandardMaterial({ color: palette.eye, roughness: 0.9 });
-    const flashables = [skinMat, shirtMat, pantsMat];
+    const skinMat = new THREE.MeshStandardMaterial({ color: pal.skin, roughness: 0.75 });
+    const coatMat = new THREE.MeshStandardMaterial({ color: pal.coat, roughness: 0.85 });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: pal.trim,
+      roughness: 0.55,
+      emissive: pal.trim,
+      emissiveIntensity: 0.22
+    });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: pal.pants, roughness: 0.85 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: pal.eye });
+    const crystalMat = pal.crystal === null ? null : new THREE.MeshBasicMaterial({ color: pal.crystal });
+    const flashables = [skinMat, coatMat, pantsMat];
 
     const leftLegPivot = new THREE.Group();
     leftLegPivot.position.set(-0.13, 0.66, 0);
@@ -157,17 +217,35 @@ export class EntityRenderer {
       torsoPivot.scale.set(1.25, 1.0, 1.2);
     }
 
-    const torso = new THREE.Mesh(this.geos.torso, shirtMat);
+    const torso = new THREE.Mesh(this.geos.torso, coatMat);
     torso.position.y = 0.33;
     torso.castShadow = true;
     torsoPivot.add(torso);
 
-    if (palette.vein) {
-      const veinMat = new THREE.MeshBasicMaterial({ color: palette.vein });
-      const vein1 = new THREE.Mesh(this.geos.chestVein, veinMat);
+    const collar = new THREE.Mesh(this.geos.collar, trimMat);
+    collar.position.set(0, 0.65, 0.02);
+    torsoPivot.add(collar);
+
+    if (zombie.type === 'walker') {
+      const cloak = new THREE.Mesh(this.geos.cloak, coatMat);
+      cloak.position.set(0, 0.34, -0.17);
+      const cloakHem = new THREE.Mesh(this.geos.cloakHem, trimMat);
+      cloakHem.position.set(0, 0.08, -0.17);
+      torsoPivot.add(cloak, cloakHem);
+
+      const scarf = new THREE.Mesh(this.geos.sash, trimMat);
+      scarf.position.set(0, 0.38, 0.15);
+      scarf.rotation.z = -0.45;
+
+      const waistSash = new THREE.Mesh(this.geos.sash, trimMat);
+      waistSash.position.set(0, 0.08, 0.02);
+      waistSash.scale.y = 0.72;
+      torsoPivot.add(scarf, waistSash);
+    } else if (zombie.type === 'brute') {
+      const vein1 = new THREE.Mesh(this.geos.chestVein, trimMat);
       vein1.position.set(0, 0.42, 0);
       vein1.rotation.z = 0.22;
-      const vein2 = new THREE.Mesh(this.geos.chestVein, veinMat);
+      const vein2 = new THREE.Mesh(this.geos.chestVein, trimMat);
       vein2.position.set(0, 0.24, 0);
       vein2.rotation.z = -0.18;
       torsoPivot.add(vein1, vein2);
@@ -175,9 +253,34 @@ export class EntityRenderer {
 
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 0.89, zombie.type === 'runner' ? 0.08 : 0);
+    if (zombie.type === 'runner' && pal.headwear === 'hood') {
+      const hood = new THREE.Mesh(this.geos.hood, coatMat);
+      hood.position.z = -0.04;
+      headGroup.add(hood);
+    }
     const head = new THREE.Mesh(this.geos.head, skinMat);
     head.castShadow = true;
     headGroup.add(head);
+
+    if (pal.headwear === 'cap') {
+      const cap = new THREE.Mesh(this.geos.cap, coatMat);
+      cap.position.y = 0.25;
+      const brim = new THREE.Mesh(this.geos.capBrim, trimMat);
+      brim.position.set(0, 0.19, 0.09);
+      headGroup.add(cap, brim);
+    } else if (pal.headwear === 'helm') {
+      const helm = new THREE.Mesh(this.geos.helm, coatMat);
+      helm.position.y = 0.24;
+      const brow = new THREE.Mesh(this.geos.headwearBand, trimMat);
+      brow.position.set(0, 0.16, 0.02);
+      headGroup.add(helm, brow);
+    } else if (pal.headwear === 'pagri') {
+      const pagri = new THREE.Mesh(this.geos.pagri, trimMat);
+      pagri.position.y = 0.25;
+      const wrap = new THREE.Mesh(this.geos.headwearBand, coatMat);
+      wrap.position.set(0, 0.19, 0.02);
+      headGroup.add(pagri, wrap);
+    }
 
     const leftEye = new THREE.Mesh(this.geos.eye, eyeMat);
     leftEye.position.set(-0.11, 0.03, 0.225);
@@ -189,27 +292,39 @@ export class EntityRenderer {
     const shoulderX = zombie.type === 'brute' ? 0.36 : 0.33;
     const leftArmPivot = new THREE.Group();
     leftArmPivot.position.set(-shoulderX, 0.58, 0);
-    const leftArm = new THREE.Mesh(this.geos.arm, skinMat);
+    const leftArm = new THREE.Mesh(this.geos.arm, coatMat);
     leftArm.position.y = -0.25;
     leftArm.castShadow = true;
     leftArmPivot.add(leftArm);
 
     const rightArmPivot = new THREE.Group();
     rightArmPivot.position.set(shoulderX, 0.58, 0);
-    const rightArm = new THREE.Mesh(this.geos.arm, skinMat);
+    const rightArm = new THREE.Mesh(this.geos.arm, coatMat);
     rightArm.position.y = -0.25;
     rightArm.castShadow = true;
     rightArmPivot.add(rightArm);
 
-    if (zombie.type === 'brute') {
-      const spikeMat = new THREE.MeshBasicMaterial({ color: 0xd946ef });
+    if (zombie.type === 'brute' && crystalMat) {
       for (const armPivot of [leftArmPivot, rightArmPivot]) {
-        const pad = new THREE.Mesh(this.geos.shoulderPad, shirtMat);
+        const pad = new THREE.Mesh(this.geos.shoulderPad, coatMat);
         pad.position.y = 0.04;
-        const spike = new THREE.Mesh(this.geos.spike, spikeMat);
+        const spike = new THREE.Mesh(this.geos.spike, crystalMat);
         spike.position.set(0, 0.22, -0.04);
         spike.rotation.x = -0.25;
         armPivot.add(pad, spike);
+      }
+    }
+    if (zombie.type === 'runner') {
+      for (const [legPivot, armPivot] of [
+        [leftLegPivot, leftArmPivot],
+        [rightLegPivot, rightArmPivot]
+      ]) {
+        const ankleTrail = new THREE.Mesh(this.geos.speedBand, trimMat);
+        ankleTrail.position.set(0, -0.52, 0);
+        legPivot.add(ankleTrail);
+        const shoulderTrail = new THREE.Mesh(this.geos.shoulderStripe, trimMat);
+        shoulderTrail.position.set(0, 0.01, 0.04);
+        armPivot.add(shoulderTrail);
       }
     }
 
@@ -217,7 +332,7 @@ export class EntityRenderer {
     bodyGroup.add(torsoPivot);
 
     const hpGroup = new THREE.Group();
-    hpGroup.position.y = 1.95 * palette.scale + 0.3;
+    hpGroup.position.y = 1.95 * pal.scale * bodyHeight + 0.3;
     const hpBgMat = new THREE.MeshBasicMaterial({
       color: 0x090d16,
       transparent: true,
@@ -227,18 +342,45 @@ export class EntityRenderer {
       depthWrite: false
     });
     const hpFillMat = new THREE.MeshBasicMaterial({
-      color: 0x22c55e,
+      color: ZOMBIE_BADGE_COLORS[zombie.type] || 0x38bdf8,
       transparent: true,
       side: THREE.DoubleSide,
       depthTest: false,
       depthWrite: false
     });
     const hpBg = new THREE.Mesh(this.geos.hpBg, hpBgMat);
+    hpBg.position.x = 0.58;
+    hpBg.scale.x = 0.92;
     hpBg.renderOrder = 10;
     const hpFill = new THREE.Mesh(this.geos.hpFill, hpFillMat);
-    hpFill.position.z = 0.01;
+    hpFill.position.set(0.58, 0, 0.01);
+    hpFill.scale.x = 0.92;
     hpFill.renderOrder = 11;
-    hpGroup.add(hpBg, hpFill);
+    const symbolCanvas = document.createElement('canvas');
+    symbolCanvas.width = 128;
+    symbolCanvas.height = 128;
+    const symbolContext = symbolCanvas.getContext('2d');
+    const symbolColor = `#${(ZOMBIE_BADGE_COLORS[zombie.type] || 0x38bdf8)
+      .toString(16)
+      .padStart(6, '0')}`;
+    symbolContext.fillStyle = symbolColor;
+    symbolContext.shadowColor = symbolColor;
+    symbolContext.shadowBlur = 12;
+    drawZombieSymbol(symbolContext, zombie.type);
+    const symbolTexture = new THREE.CanvasTexture(symbolCanvas);
+    symbolTexture.colorSpace = THREE.SRGBColorSpace;
+    const symbolMaterial = new THREE.SpriteMaterial({
+      map: symbolTexture,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false
+    });
+    const symbolSprite = new THREE.Sprite(symbolMaterial);
+    symbolSprite.position.set(0.58, 0.2, 0.02);
+    symbolSprite.scale.set(0.24, 0.24, 1);
+    symbolSprite.renderOrder = 12;
+    hpGroup.add(hpBg, hpFill, symbolSprite);
     root.add(hpGroup);
 
     this.scene.add(root);
@@ -252,6 +394,8 @@ export class EntityRenderer {
       hpGroup,
       hpFill,
       hpFillMat,
+      barCenterX: 0.58,
+      hpColor: ZOMBIE_BADGE_COLORS[zombie.type] || 0x38bdf8,
       flashables,
       baseColors: flashables.map((material) => material.color.getHex()),
       prevX: zombie.x,
@@ -260,6 +404,7 @@ export class EntityRenderer {
       stridePhase: Math.random() * Math.PI * 2
     };
   }
+  // --- END AI GENERATED ---
 
   spawnImpactSparks(x, y, z, isKill = false) {
     const count = isKill ? 16 : 8;
@@ -291,7 +436,7 @@ export class EntityRenderer {
     arcGeo.rotateX(-Math.PI / 2);
     arcGeo.rotateY(yaw - Math.PI / 2);
     const arcMat = new THREE.MeshBasicMaterial({
-      color: 0xe879f9,
+      color: this.themeColors.shockwaveArcHex,
       transparent: true,
       opacity: 0.9,
       side: THREE.DoubleSide,
@@ -304,7 +449,7 @@ export class EntityRenderer {
     const ringGeo = new THREE.RingGeometry(0.55, 0.85, 48);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+      color: this.themeColors.shockwaveRingHex,
       transparent: true,
       opacity: 0.65,
       side: THREE.DoubleSide,
@@ -327,9 +472,8 @@ export class EntityRenderer {
       const spread = (Math.random() - 0.5) * (Math.PI * 0.66);
       const angle = yaw + spread;
       const speed = 18 + Math.random() * 12;
-      const sparkMat = new THREE.MeshBasicMaterial({
-        color: i % 2 === 0 ? 0xf0abfc : 0x38bdf8
-      });
+      const themeColorKey = i % 2 === 0 ? 'shockwaveArcHex' : 'shockwaveRingHex';
+      const sparkMat = new THREE.MeshBasicMaterial({ color: this.themeColors[themeColorKey] });
       const mesh = new THREE.Mesh(this.geos.spark, sparkMat);
       mesh.position.set(
         x + Math.sin(angle) * 0.8,
@@ -343,7 +487,8 @@ export class EntityRenderer {
         vx: Math.sin(angle) * speed,
         vy: -1.5 + Math.random() * 2.0,
         vz: Math.cos(angle) * speed,
-        life: 0.38
+        life: 0.38,
+        themeColorKey
       });
     }
   }
@@ -405,11 +550,9 @@ export class EntityRenderer {
 
       if (camera) entry.hpGroup.lookAt(camera.position);
       const hpRatio = Math.max(0.01, Math.min(1, zombie.hp / zombie.maxHp));
-      entry.hpFill.scale.x = hpRatio;
-      entry.hpFill.position.x = -(1 - hpRatio) * 0.495;
-      entry.hpFillMat.color.setHex(
-        hpRatio > 0.55 ? 0x22c55e : hpRatio > 0.25 ? 0xfacc15 : 0xef4444
-      );
+      entry.hpFill.scale.x = 0.92 * hpRatio;
+      entry.hpFill.position.x = entry.barCenterX - (1 - hpRatio) * 0.455;
+      entry.hpFillMat.color.setHex(entry.hpColor);
     }
 
     for (const [id, entry] of this.zombieMeshes.entries()) {
@@ -428,11 +571,11 @@ export class EntityRenderer {
         orb = new THREE.Group();
         const core = new THREE.Mesh(
           this.geos.orbCore,
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+          new THREE.MeshBasicMaterial({ color: this.themeColors.orbCoreHex })
         );
         const shell = new THREE.Mesh(
           this.geos.orbShell,
-          new THREE.MeshBasicMaterial({ color: 0xd946ef, wireframe: true })
+          new THREE.MeshBasicMaterial({ color: this.themeColors.orbShellHex, wireframe: true })
         );
         orb.add(core, shell);
         this.scene.add(orb);
@@ -464,7 +607,7 @@ export class EntityRenderer {
         const glow = new THREE.Mesh(
           this.geos.projGlow,
           new THREE.MeshBasicMaterial({
-            color: 0xd946ef,
+            color: this.themeColors.accentHex,
             transparent: true,
             opacity: 0.65
           })

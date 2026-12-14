@@ -3,15 +3,37 @@ import { SceneManager } from './view/SceneManager.js';
 import { EntityRenderer } from './view/EntityRenderer.js';
 import { AudioManager } from './view/AudioManager.js';
 import { HudController } from './ui/HudController.js';
+import { ContextualHintSystem } from './ui/ContextualHintSystem.js';
+import { LOCALE_THEMES } from './ui/LocaleTheme.js';
 
 const engine = new GameEngine();
+engine.reset(true);
+engine.consumeEvents();
 const sceneManager = new SceneManager(document.getElementById('app'), engine.map);
 const entityRenderer = new EntityRenderer(sceneManager.scene);
 const audio = new AudioManager();
 
-const uiState = { cameraMode: 'FPS' };
+// --- BEGIN AI GENERATED: GitHub Copilot ---
+const uiState = {
+  cameraMode: 'FPS',
+  fovealCues: true,
+  contextualHints: true,
+  contextualHint: ''
+};
+const hintSystem = new ContextualHintSystem();
 const keys = {};
 let firing = false;
+
+function restartToIntro() {
+  firing = false;
+  for (const code of Object.keys(keys)) keys[code] = false;
+  if (document.pointerLockElement) document.exitPointerLock();
+  engine.reset(true);
+  engine.consumeEvents();
+  hintSystem.resetRun();
+  hud.setStartSlide(0);
+}
+// --- END AI GENERATED ---
 
 function downloadTelemetry() {
   const csv = engine.telemetry.toCSV();
@@ -42,9 +64,24 @@ function handleNextWave() {
 }
 
 const hud = new HudController({
-  onRestart: () => {
-    engine.reset();
-    if (uiState.cameraMode === 'FPS') sceneManager.controls.lock();
+  onRestart: restartToIntro,
+  onStartGame: () => {
+    audio.unlock();
+    if (engine.startGame()) {
+      audio.stopMenuMusic(0.8);
+      lastMenuMusicState = `STOP|${audio.musicMuted}`;
+    }
+  },
+  onToggleMusic: () => audio.setMusicMuted(!audio.musicMuted),
+  onToggleFoveal: () => {
+    uiState.fovealCues = !uiState.fovealCues;
+    return uiState.fovealCues;
+  },
+  onToggleHints: () => {
+    uiState.contextualHints = !uiState.contextualHints;
+    hintSystem.setEnabled(uiState.contextualHints);
+    if (!uiState.contextualHints) uiState.contextualHint = '';
+    return uiState.contextualHints;
   },
   onBuyUpgrade: (slot) => engine.buyUpgrade(slot),
   onNextWave: handleNextWave,
@@ -52,10 +89,35 @@ const hud = new HudController({
     sceneManager.toggleCameraMode();
     uiState.cameraMode = sceneManager.cameraMode;
   },
-  onTogglePause: handleTogglePause
+  onTogglePause: handleTogglePause,
+  onChangeLocale: (localeCode) => applyLocale(localeCode)
 });
 
+function applyLocale(localeCode) {
+  const theme = LOCALE_THEMES[localeCode] || LOCALE_THEMES['en-GB'];
+  hud.setLocale(theme.code);
+  hintSystem.setLocale(theme.code);
+  entityRenderer.setTheme(theme);
+  sceneManager.setThemeColors(theme.colors);
+  if (['TITLE', 'PAUSED', 'WAVE_BREAK', 'VICTORY', 'DEFEAT'].includes(engine.status)) {
+    audio.startMenuMusic(theme.code);
+  }
+}
+
+applyLocale('en-GB');
+
 window.addEventListener('keydown', (event) => {
+  audio.unlock();
+  // --- BEGIN AI GENERATED: GitHub Copilot ---
+  if (
+    engine.status === 'TITLE' &&
+    (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+  ) {
+    event.preventDefault();
+    if (!event.repeat) hud.navigateStartSlide(event.code === 'ArrowRight' ? 1 : -1);
+    return;
+  }
+  // --- END AI GENERATED ---
   keys[event.code] = true;
 
   if (event.code === 'KeyP') handleTogglePause();
@@ -75,8 +137,12 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'Digit2') engine.buyUpgrade(2);
   if (event.code === 'Digit3') engine.buyUpgrade(3);
   if (event.code === 'KeyT') downloadTelemetry();
-  if (event.code === 'KeyR' && engine.status !== 'PLAYING') engine.reset();
+  if (event.code === 'KeyR' && engine.status !== 'PLAYING' && engine.status !== 'TITLE') {
+    restartToIntro();
+  }
 });
+
+window.addEventListener('pointerdown', () => audio.unlock());
 
 window.addEventListener('keyup', (event) => {
   keys[event.code] = false;
@@ -101,18 +167,23 @@ window.addEventListener('mouseup', () => {
 });
 
 let lastTime = performance.now();
+let menuTime = 0;
+let lastMenuMusicState = '';
 
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = (now - lastTime) / 1000;
   lastTime = now;
+  menuTime += Math.min(Math.max(dt, 0), 0.1);
 
   const strafe =
     (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   const forward =
     (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
 
-  if (engine.status === 'PLAYING') {
+  if (engine.status === 'TITLE') {
+    sceneManager.syncTitleCamera(menuTime);
+  } else if (engine.status === 'PLAYING') {
     sceneManager.syncCamera(engine.player, engine.time, dt);
     const aim = sceneManager.getAimVector();
     engine.setAimDirection(aim.x, aim.y, aim.z);
@@ -123,6 +194,15 @@ function loop(now) {
   }
 
   engine.update(dt, { strafe, forward });
+
+  const menuMusicStatuses = ['TITLE', 'PAUSED', 'WAVE_BREAK', 'VICTORY', 'DEFEAT'];
+  const shouldPlayMenuMusic = menuMusicStatuses.includes(engine.status);
+  const musicState = `${shouldPlayMenuMusic ? hud.locale : 'STOP'}|${audio.musicMuted}`;
+  if (musicState !== lastMenuMusicState) {
+    lastMenuMusicState = musicState;
+    if (shouldPlayMenuMusic) audio.startMenuMusic(hud.locale);
+    else audio.stopMenuMusic(0.8);
+  }
 
   const events = engine.consumeEvents();
   const audioEvents = events.map((event) =>
@@ -156,6 +236,7 @@ function loop(now) {
 
   entityRenderer.sync(engine, uiState.cameraMode, sceneManager.camera, dt);
   sceneManager.render();
+  uiState.contextualHint = hintSystem.update(engine, dt);
   hud.update(engine, uiState, dt);
 }
 

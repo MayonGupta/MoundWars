@@ -7,6 +7,7 @@ export class SceneManager {
     this.map = moundMap;
     this.cameraMode = 'FPS';
     this.highContrast = false;
+    this.themeColors = { accentHex: 0xa855f7 };
     this.recoilAmount = 0;
     this.muzzleFlashTimer = 0;
 
@@ -119,6 +120,23 @@ export class SceneManager {
     this.scene.fog.color.setHex(enabled ? 0x05070c : 0x1b2434);
   }
 
+  setThemeColors(colors) {
+    this.themeColors = { ...this.themeColors, ...colors };
+    const applyAccent = (object) => {
+      if (!object.isMesh || !object.material) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (!material.userData?.isThemeAccent) continue;
+        if (material.color) material.color.setHex(this.themeColors.accentHex);
+        if (material.emissive) material.emissive.setHex(this.themeColors.accentHex);
+      }
+    };
+
+    this.scene.traverse(applyAccent);
+    this.blasterGroup.traverse(applyAccent);
+    this.beaconLight.color.setHex(this.themeColors.accentHex);
+  }
+
   _buildSummitParapet() {
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0x525660, roughness: 0.8 });
     const count = 28;
@@ -138,7 +156,11 @@ export class SceneManager {
       64
     );
     outerRingGeo.rotateX(-Math.PI / 2);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: this.themeColors.accentHex,
+      side: THREE.DoubleSide
+    });
+    ringMat.userData.isThemeAccent = true;
     const outerTrack = new THREE.Mesh(outerRingGeo, ringMat);
     outerTrack.position.y = this.map.summitHeight + 0.03;
     this.scene.add(outerTrack);
@@ -164,10 +186,9 @@ export class SceneManager {
     base.position.y = baseY + 0.35;
     this.scene.add(base);
 
-    this.beaconCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.55, 0),
-      new THREE.MeshBasicMaterial({ color: 0xd946ef })
-    );
+    const coreMat = new THREE.MeshBasicMaterial({ color: this.themeColors.accentHex });
+    coreMat.userData.isThemeAccent = true;
+    this.beaconCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), coreMat);
     this.beaconCore.position.y = baseY + 1.45;
     this.scene.add(this.beaconCore);
 
@@ -183,21 +204,23 @@ export class SceneManager {
     glass.position.y = baseY + 1.45;
     this.scene.add(glass);
 
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: this.themeColors.accentHex,
+      transparent: true,
+      opacity: 0.38,
+      side: THREE.DoubleSide
+    });
+    beamMat.userData.isThemeAccent = true;
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(0.28, 0.28, 75, 16, 1, true),
-      new THREE.MeshBasicMaterial({
-        color: 0xc084fc,
-        transparent: true,
-        opacity: 0.38,
-        side: THREE.DoubleSide
-      })
+      beamMat
     );
     beam.position.y = baseY + 38;
     this.scene.add(beam);
 
-    const light = new THREE.PointLight(0xc084fc, 2.2, 20);
-    light.position.y = baseY + 2.2;
-    this.scene.add(light);
+    this.beaconLight = new THREE.PointLight(this.themeColors.accentHex, 2.2, 20);
+    this.beaconLight.position.y = baseY + 2.2;
+    this.scene.add(this.beaconLight);
   }
 
   _buildFirstPersonBlaster() {
@@ -215,7 +238,8 @@ export class SceneManager {
       roughness: 0.3,
       metalness: 0.85
     });
-    const glowMat = new THREE.MeshBasicMaterial({ color: 0xd946ef });
+    const glowMat = new THREE.MeshBasicMaterial({ color: this.themeColors.accentHex });
+    glowMat.userData.isThemeAccent = true;
 
     const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.44), bodyMat);
     this.blasterGroup.add(receiver);
@@ -239,10 +263,13 @@ export class SceneManager {
       this.blasterGroup.add(coil);
     }
 
-    this.muzzleFlash = new THREE.Mesh(
-      new THREE.SphereGeometry(0.065, 10, 10),
-      new THREE.MeshBasicMaterial({ color: 0xf5d0fe, transparent: true, opacity: 0.9 })
-    );
+    const muzzleFlashMat = new THREE.MeshBasicMaterial({
+      color: this.themeColors.accentHex,
+      transparent: true,
+      opacity: 0.9
+    });
+    muzzleFlashMat.userData.isThemeAccent = true;
+    this.muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), muzzleFlashMat);
     this.muzzleFlash.position.set(0, 0.035, -0.47);
     this.muzzleFlash.visible = false;
     this.blasterGroup.add(this.muzzleFlash);
@@ -461,6 +488,14 @@ export class SceneManager {
     const dir = new THREE.Vector3();
     this.camera.getWorldDirection(dir);
     return dir;
+  }
+
+  syncTitleCamera(elapsed) {
+    const angle = elapsed * 0.075;
+    this.camera.position.set(Math.sin(angle) * 50, 32, Math.cos(angle) * 50);
+    this.camera.lookAt(0, this.map.summitHeight * 0.32, 0);
+    this.beaconCore.rotation.y = elapsed * 1.8;
+    this.blasterGroup.visible = false;
   }
 
   syncCamera(player, elapsed, dt = 0.016) {
