@@ -235,6 +235,11 @@ export class GameEngine {
     return true;
   }
 
+  /**
+   * Algorithm 2: Slope-Coupled Knockback & Summit-Threat Impulse Resolution.
+   * Scans enemies within 24 units and a +/-60 deg forward cone, scaling outward radial
+   * displacement by local terrain slope (0.6 + 1.2 * slope) and distance falloff.
+   */
   triggerBeaconPulse() {
     if (this.status !== 'PLAYING' || this.player.pulseCooldown > 0) return false;
 
@@ -472,6 +477,11 @@ export class GameEngine {
     this.player.y = this.map.getHeight(this.player.x, this.player.z);
   }
 
+  /**
+   * Algorithm 1: Slope-Weighted A* Routing & 1D Spatial Crowd Separation.
+   * Follows A* spiral waypoints, blends 3x3 SpatialHashGrid separation (radius 1.55),
+   * and scales climb speed by local terrain slope: baseSpeed / (1 + 0.45 * slope).
+   */
   _updateZombies(dt) {
     this.spatialGrid.rebuild(this.zombies);
     const separationForces = this.zombies.map((zombie) =>
