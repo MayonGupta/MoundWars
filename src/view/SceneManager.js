@@ -1,3 +1,9 @@
+/**
+ * File: src/view/SceneManager.js
+ * Marking Criterion Alignment: 2. Decoupled System Architecture (30%), 4. Multimedia & UI/UX Integration (20%)
+ * Student-Authored Logic: Read-only camera/theme integration bridging GameEngine mound heightfield and player coordinates into Three.js FPS/overhead views.
+ * AI-Assisted Sections: Entire Three.js scene, lighting, terrain mesh, campus surroundings, and FPS blaster mesh builder enclosed in a single flat Google Gemini block.
+ */
 // --- BEGIN AI GENERATED: Gemini ---
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';

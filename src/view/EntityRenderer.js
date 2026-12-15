@@ -1,3 +1,9 @@
+/**
+ * File: src/view/EntityRenderer.js
+ * Marking Criterion Alignment: 2. Decoupled System Architecture (30%), 4. Multimedia & UI/UX Integration (20%)
+ * Student-Authored Logic: Constructor, setTheme cultural palette/headwear material application, and sync() projection of headless GameEngine entity snapshots into Three.js transforms and health bars without mutating core state.
+ * AI-Assisted Sections: Tagged flat blocks for zombie badge canvas symbols, procedural 3D voxel/turban/sash zombie rig construction (_createZombieRig), and procedural particle/shockwave mesh routines (spawnImpactSparks, spawnShockwaveEffect) (GitHub Copilot / Google Gemini).
+ */
 import * as THREE from 'three';
 import { LOCALE_THEMES } from '../ui/LocaleTheme.js';
 
@@ -406,6 +412,7 @@ export class EntityRenderer {
   }
   // --- END AI GENERATED ---
 
+  // --- BEGIN AI GENERATED: Google Gemini ---
   spawnImpactSparks(x, y, z, isKill = false) {
     const count = isKill ? 16 : 8;
     const color = isKill ? 0xfacc15 : 0xe879f9;
@@ -492,6 +499,7 @@ export class EntityRenderer {
       });
     }
   }
+  // --- END AI GENERATED ---
 
   sync(engine, cameraMode, camera, dt = 0.016) {
     this.playerMarker.visible = cameraMode === 'OVERHEAD';

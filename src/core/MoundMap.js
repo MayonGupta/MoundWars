@@ -1,3 +1,10 @@
+/**
+ * File: src/core/MoundMap.js
+ * Marking Criterion Alignment: 3. Dynamic Object Behaviours (25%)
+ * Student-Authored Logic: Radial heightfield model of The Mound at Josephine Butler College (Durham), finite-difference slope gradient calculation, and 3-spiral navigation graph construction.
+ * AI-Assisted Sections: None (100% student-authored headless simulation logic)
+ */
+// Keep terrain geometry and spiral routing headless so core physics remain independent of rendering libraries.
 export class MoundMap {
   constructor() {
     this.baseRadius = 26.0;

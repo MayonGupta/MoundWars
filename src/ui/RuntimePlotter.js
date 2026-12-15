@@ -1,3 +1,9 @@
+/**
+ * File: src/ui/RuntimePlotter.js
+ * Marking Criterion Alignment: 1. Game Mechanics & Flow Control (25%)
+ * Student-Authored Logic: Integration with GameEngine resource-loop events and wave timestamps for runtime feedback verification.
+ * AI-Assisted Sections: Entire canvas plotting and dual PNG auto-download class enclosed in Google Gemini (Antigravity) block.
+ */
 // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
 export class RuntimePlotter {
   constructor() {

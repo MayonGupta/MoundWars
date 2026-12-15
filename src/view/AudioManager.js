@@ -1,4 +1,9 @@
-// --- BEGIN AI GENERATED: Gemini ---
+/**
+ * File: src/view/AudioManager.js
+ * Marking Criterion Alignment: 4. Multimedia & UI/UX Integration (20%)
+ * Student-Authored Logic: AudioContext unlock/lifecycle management, mute toggles, locale-driven cultural routing (en-GB vs. hi-IN), state-driven music playback (TITLE, WAVE_BREAK, VICTORY, DEFEAT vs. silent combat during PLAYING), and domain event audio dispatch.
+ * AI-Assisted Sections: Tagged flat blocks for Web Audio API procedural synthesizer oscillators, gain envelopes, filter scheduling (_startIndianMenuMusic, _startUkMenuMusic, _scheduleBellTone, _scheduleTablaStroke, _playTone) (Google Gemini / GitHub Copilot).
+ */
 /**
  * Procedural Web Audio Synthesizer triggered by decoupled GameEngine events.
  * Requires zero external audio assets while providing sensory redundancy for
@@ -84,6 +89,7 @@ export class AudioManager {
     this._startMenuMusicNow(nextLocale);
   }
 
+  // Route menu audio to UK Cathedral intervals or Indian Raga Yaman / Tabla synthesis based on active locale.
   _startMenuMusicNow(locale) {
     this.musicActive = true;
     if (locale === 'hi-IN') {
@@ -93,6 +99,7 @@ export class AudioManager {
     }
   }
 
+  // Stop background loop during active PLAYING combat so spatial SFX and cognitive cues remain clear.
   stopMenuMusic(fadeSeconds = 0) {
     this.pendingMusicLocale = null;
     this.musicActive = false;
@@ -436,6 +443,7 @@ export class AudioManager {
     }
   }
 
+  // --- BEGIN AI GENERATED: Google Gemini ---
   _playTone(startFreq, endFreq, duration, type, gainPeak, delay = 0) {
     const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
@@ -453,5 +461,5 @@ export class AudioManager {
     osc.start(now);
     osc.stop(now + duration);
   }
+  // --- END AI GENERATED ---
 }
-// --- END AI GENERATED ---

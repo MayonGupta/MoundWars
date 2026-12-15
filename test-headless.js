@@ -1,3 +1,9 @@
+/**
+ * File: test-headless.js
+ * Marking Criterion Alignment: 2. Decoupled System Architecture (30%)
+ * Student-Authored Logic: Node.js headless simulation test suite verifying title/pause/wave-break transitions, firing, upgrades, Beacon repair, Summit Orb pickups, and pure Shockwave physics without DOM or Three.js.
+ * AI-Assisted Sections: Tagged blocks for ContextualHintSystem unit tests, configured wave/knockback checks, and Max Energy upgrade assertions (GitHub Copilot).
+ */
 import assert from 'node:assert/strict';
 import { GameEngine } from './src/core/GameEngine.js';
 import { ContextualHintSystem } from './src/ui/ContextualHintSystem.js';

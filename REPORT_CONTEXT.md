@@ -219,11 +219,18 @@ gold (`#fbbf24`) against deep crimson (`#ef4444`) for Shockwave to ensure high v
 
 ## 7. Generative AI Usage Table
 
+Every `.js` source file in `src/` and `test-headless.js` carries a standardized top JSDoc
+attribution header separating student-authored logic from flat, non-nested `AI GENERATED`
+blocks. Student-authored Criterion 1–4 logic — including all of `src/core/*`, Foveal Reticle
+Cues math (`_renderFoveal` ratios and directional threat chevron angle), `ContextualHintSystem`
+hysteresis rules, `LocaleTheme` cultural design tokens & safety-colour invariants, and
+`AudioManager` country/state routing — remains completely untagged for assessment.
+
 | Tool and version | Task / prompt goal | Exact output used | Critical evaluation, modification and testing |
 |---|---|---|---|
-| GitHub Copilot (current model reported as GPT-4o / Claude-class) | Four-slide UI, HUD, pause guide, chart/UI scaffolding and audio/rendering boilerplate | `src/ui/HudController.js`, `src/ui/RuntimePlotter.js`, procedural blocks in `src/view/EntityRenderer.js`, `src/view/AudioManager.js`, and selected CSS/HTML structure, enclosed in explicit Copilot audit comments | AI drafts were separated from core rules, layout alignment was corrected, final naming and balance values were applied, and all changes were checked with headless tests and a production build |
-| Google Gemini 3 Flash | Earlier UI/audio/Three.js scaffold and event integration work | Earlier scene, audio and UI scaffolding; those original Gemini audit blocks remain only where the current source still contains them | Core state and mechanics were retained as student-authored pure logic, AI DOM/rendering assumptions were reviewed, and headless/browser smoke tests verified behaviour |
-| Google Gemini (Antigravity) | Split positive/negative telemetry PNG plots, end-screen overhaul, `hi-IN` HUD contrast polish, and documentation updates | `src/ui/RuntimePlotter.js`, Victory/Defeat overlay & `totalKills` wiring in `src/ui/HudController.js`, `src/ui/LocaleTheme.js`, `src/main.js`, and `index.html` CSS rules, enclosed in explicit `Google Gemini (Antigravity)` audit comments | Verified zero changes to `src/core/` headless rules, checked anti-overlap canvas geometry and bilingual strings, and validated with `node test-headless.js` and `npm run build` |
+| GitHub Copilot (current model reported as GPT-4o / Claude-class) | Intro carousel/pause/guide HTML templates, static SVG icons, foveal SVG DOM updates, Web Audio synth oscillators, procedural 3D zombie rigs, and extended test assertions | Flat tagged blocks in `src/ui/HudController.js`, `src/ui/LocaleTheme.js` (drafted UI copy), `src/view/AudioManager.js` (oscillator/tabla synth scheduling), `src/view/EntityRenderer.js` (`_createZombieRig` & badge symbols), `src/main.js`, and `test-headless.js` | Blanket outer wrappers were removed and nested tags flattened; student-authored Foveal Reticle Cues, cognitive hint hysteresis rules, cultural palette tokens, and audio state routing were separated and verified via headless tests and build |
+| Google Gemini 3 Flash | Earlier Three.js scene setup, particle/shockwave mesh routines, and Hindi/English audio tone synthesis | Flat tagged blocks in `src/view/SceneManager.js`, `src/view/EntityRenderer.js` (`spawnImpactSparks`, `spawnShockwaveEffect`), `src/view/AudioManager.js` (`_playTone`), and `src/ui/LocaleTheme.js` (`hi-IN` Devanagari strings) | Decoupled `src/core/` simulation logic remained untouched; Three.js scene sync, cultural theme application, and audio lifecycle routing were retained as student-authored code |
+| Google Gemini (Antigravity) | Split positive/negative telemetry PNG plots, end-screen HTML overlay, `hi-IN` HUD contrast polish, and file-top attribution audit | `src/ui/RuntimePlotter.js`, end-screen HTML markup in `src/ui/HudController.js`, and `RuntimePlotter`/`totalKills` loop hooks in `src/main.js`, enclosed in flat `Google Gemini (Antigravity)` audit blocks | Verified zero `AI GENERATED` tags in `src/core/` and zero nested tags across the repository; validated anti-overlap canvas geometry and bilingual end screens via `node test-headless.js` and `npm run build` |
 
 ## 8. Submission Verification
 

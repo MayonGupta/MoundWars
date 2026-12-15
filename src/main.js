@@ -1,3 +1,9 @@
+/**
+ * File: src/main.js
+ * Marking Criterion Alignment: 2. Decoupled System Architecture (30%)
+ * Student-Authored Logic: MVC entry bridge wiring headless GameEngine snapshots and domain events (WAVE_START, FIRE, HIT, BEACON_DAMAGED, ORB_COLLECTED, PULSE, WAVE_BREAK, VICTORY, DEFEAT) to SceneManager, EntityRenderer, AudioManager, and HudController; clamped dt frame loop; pause, camera, upgrade, and restart handlers.
+ * AI-Assisted Sections: Tagged flat blocks for uiState/hintSystem/runtimePlotter initialization, title carousel arrow-key navigation, and RuntimePlotter/totalKills hooks inside loop() (GitHub Copilot / Google Gemini (Antigravity)).
+ */
 import { GameEngine } from './core/GameEngine.js';
 import { SceneManager } from './view/SceneManager.js';
 import { EntityRenderer } from './view/EntityRenderer.js';
@@ -88,8 +94,18 @@ const hud = new HudController({
     uiState.fovealCues = !uiState.fovealCues;
     return uiState.fovealCues;
   },
+  onSetFoveal: (enabled) => {
+    uiState.fovealCues = Boolean(enabled);
+    return uiState.fovealCues;
+  },
   onToggleHints: () => {
     uiState.contextualHints = !uiState.contextualHints;
+    hintSystem.setEnabled(uiState.contextualHints);
+    if (!uiState.contextualHints) uiState.contextualHint = '';
+    return uiState.contextualHints;
+  },
+  onSetHints: (enabled) => {
+    uiState.contextualHints = Boolean(enabled);
     hintSystem.setEnabled(uiState.contextualHints);
     if (!uiState.contextualHints) uiState.contextualHint = '';
     return uiState.contextualHints;
@@ -223,6 +239,7 @@ function loop(now) {
   audio.handleEvents(audioEvents);
 
   for (const event of events) {
+    // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
     if (event.type === 'WAVE_START') {
       runtimePlotter.recordWaveStart(event.wave, engine.time);
       runtimePlotter.recordSample(engine);
@@ -240,6 +257,7 @@ function loop(now) {
     if (event.type === 'WAVE_BREAK') {
       runtimePlotter.recordSample(engine);
     }
+    // --- END AI GENERATED ---
     if (event.type === 'PULSE') {
       entityRenderer.spawnShockwaveEffect(
         event.x,
@@ -250,7 +268,9 @@ function loop(now) {
       );
     }
     if (event.type === 'HIT') {
+      // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
       if (event.killed) uiState.totalKills += 1;
+      // --- END AI GENERATED ---
       hud.triggerHitmarker(event.killed);
       entityRenderer.spawnImpactSparks(event.x, event.y, event.z, event.killed);
     }
@@ -266,6 +286,7 @@ function loop(now) {
 
   entityRenderer.sync(engine, uiState.cameraMode, sceneManager.camera, dt);
   sceneManager.render();
+  // --- BEGIN AI GENERATED: Google Gemini (Antigravity) ---
   runtimePlotter.update(engine, dt);
   if (
     (engine.status === 'VICTORY' || engine.status === 'DEFEAT') &&
@@ -276,6 +297,7 @@ function loop(now) {
     runtimePlotter.download();
   }
   uiState.contextualHint = hintSystem.update(engine, dt);
+  // --- END AI GENERATED ---
   hud.update(engine, uiState, dt);
 }
 
